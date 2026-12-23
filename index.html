@@ -82,6 +82,9 @@
   .opc button.on{background:var(--azul2);border-color:var(--azul2);color:#fff}
   .cola{background:#FFF1DC;color:#8A4B00;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .cola button{border:0;background:#8A4B00;color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-weight:800;font-size:12.5px}
+  #instalar{display:none;background:#fff;border:2px solid var(--azul2);border-radius:12px;padding:12px;margin-bottom:12px;align-items:center;gap:10px}
+  #instalar img{width:40px;height:40px;border-radius:8px}#instalar div{flex:1;font-size:13.5px}
+  #instalar button{background:var(--azul);color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:800;font-family:inherit}
   .oculto{display:none!important}
 </style>
 </head>
@@ -92,6 +95,7 @@
   <button class="salir oculto" id="salir" type="button">Salir</button>
 </header>
 <main>
+  <div id="instalar"><img src="icon-192.png" alt=""><div id="instTxt"><b>Instala la app</b><br>Tendrás tu agenda y el mapa en la pantalla de inicio, también sin señal.</div><button type="button" id="btnInstalar">Instalar</button></div>
   <!-- ACCESO -->
   <div id="login" class="card">
     <div style="font-size:44px">📋</div>
@@ -490,6 +494,14 @@
   $('colaBtn').onclick = enviarCola; window.addEventListener('online', enviarCola);
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Botón "Instalar" (Android/Chrome) y explicación para iPhone
+  let pInst = null;
+  const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pInst = e; if (!instalada) $('instalar').style.display = 'flex'; });
+  $('btnInstalar').onclick = async () => { if (!pInst) { $('instalar').style.display = 'none'; return; } pInst.prompt(); await pInst.userChoice; pInst = null; $('instalar').style.display = 'none'; };
+  window.addEventListener('appinstalled', () => { $('instalar').style.display = 'none'; toast('✓ App instalada en tu pantalla de inicio'); });
+  if (!instalada && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    $('instTxt').innerHTML = '<b>Instala la app</b><br>Toca <b>Compartir</b> ⬆️ y luego <b>Agregar a pantalla de inicio</b>.'; $('btnInstalar').textContent = 'Entendido'; $('instalar').style.display = 'flex'; }
   if (S.cod && S.pin) entrar();
 </script>
 </body>
