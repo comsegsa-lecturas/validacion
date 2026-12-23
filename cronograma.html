@@ -76,6 +76,14 @@
   .nb{display:inline-block;background:var(--rojo);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;margin-left:4px}
   .sol{border:1px solid #E6EAF2;border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .sol h4{margin:0 0 4px;font-size:15px;color:var(--azul)}.sol .cam{background:#FFF7E6;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:700;color:#8A4B00;font-size:13.5px}
+  table.lab{border-collapse:separate;border-spacing:2px;font-size:11.5px}
+  table.lab th{font-weight:700;color:var(--t2);text-align:center;padding:2px 0;min-width:24px}table.lab th.n{text-align:left;min-width:180px}
+  table.lab td{text-align:center;border-radius:5px;height:26px;cursor:pointer;font-weight:700}
+  table.lab td.n{text-align:left;cursor:default;font-weight:600;padding-right:8px;white-space:nowrap}
+  table.lab td.si{background:#1E9E55;color:#fff}table.lab td.si2{background:#7CC59A;color:#0B3D22}table.lab td.no{background:#F8DCDC;color:#B00000}table.lab td.dom{background:#EEF1F6;color:#A0A8BA}table.lab td.fut{background:#fff;border:1px dashed #E3E7EF;color:#C0C6D4;cursor:default}
+  table.lab td.tot{background:transparent;cursor:default;white-space:nowrap;padding:0 6px}
+  .cal5{display:inline-block;border-radius:6px;padding:2px 7px;font-weight:800;font-size:12px}
+  .nota{font-size:16px;font-weight:800}
   .oculto{display:none!important}
   @media(max-width:900px){.filtros{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.g3,.g4{grid-template-columns:1fr 1fr}}
   @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
@@ -111,7 +119,7 @@
     </div>
     <div class="tabs" id="tabs">
       <button type="button" data-v="res" class="on">📊 Resumen</button><button type="button" data-v="cal">📅 Calendario</button>
-      <button type="button" data-v="asi">➕ Asignar</button><button type="button" data-v="exc">📤 Cargar Excel</button><button type="button" data-v="det">📋 Detalle</button><button type="button" data-v="aut" id="tAut">🔔 Autorizaciones <span class="nb oculto" id="nbAut"></span></button>
+      <button type="button" data-v="asi">➕ Asignar</button><button type="button" data-v="exc">📤 Cargar Excel</button><button type="button" data-v="det">📋 Detalle</button><button type="button" data-v="eva">⭐ Evaluación</button><button type="button" data-v="aut" id="tAut">🔔 Autorizaciones <span class="nb oculto" id="nbAut"></span></button>
     </div>
 
     <!-- RESUMEN -->
@@ -124,11 +132,15 @@
         <div class="kpi" data-e="OTRO"><b id="kOtro" style="color:#1757ac">–</b><span>Hechas por otra persona</span></div>
         <div class="kpi" data-e=""><b id="kPct">–</b><span>Cumplimiento</span></div>
       </div>
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><button class="btn" type="button" id="btnPdf" style="background:#B00000">📄 PDF de seguimiento para gerencia</button></div>
       <div id="avisos"></div>
       <div class="card"><h2>Cumplimiento por supervisor</h2>
         <div class="ley"><span><i style="background:var(--c-ok)"></i>Cumplida</span><span><i style="background:var(--c-tarde)"></i>Cumplida tarde</span><span><i style="background:var(--c-otro)"></i>Hecha por otra persona</span><span><i style="background:var(--c-pend)"></i>Pendiente</span><span><i style="background:var(--c-venc)"></i>Vencida</span></div>
         <div class="tw" style="max-height:none"><table class="t" id="tSup"></table></div></div>
       <div class="card"><h2>Por tipo de actividad</h2><div class="tw" style="max-height:none"><table class="t" id="tTipo"></table></div></div>
+      <div class="card"><h2>📆 Labores diarias de los supervisores</h2>
+        <p style="font-size:12.5px;color:var(--t2);margin:-4px 0 8px">Registros de cada día, asignados o no: pruebas de alcohol que aplicó, caminatas, puntos de encuentro, validaciones en campo y otras actividades. <b style="color:#B00000">Rojo</b> = día hábil sin ningún registro. Toca un día para ver el detalle.</p>
+        <div class="tw" style="max-height:none" id="lab"><div class="sub">⏳ Cargando…</div></div></div>
     </section>
 
     <!-- CALENDARIO -->
@@ -140,6 +152,9 @@
       <div class="card"><h2>1. ¿Qué actividad vas a asignar?</h2><div class="tiposel" id="aTipo">
         <button type="button" data-t="ALCOHOL"><span>🧪</span>Pruebas de alcohol<small>Por lector, se cruza con el Jotform</small></button>
         <button type="button" data-t="CAMINATA"><span>🚶</span>Caminatas de seguridad<small>Por lector, se cruza con el Jotform</small></button>
+        <button type="button" data-t="MOTO"><span>🏍️</span>Revisión de motos<small>Por lector, con sus hallazgos pendientes</small></button>
+        <button type="button" data-t="FORMACION"><span>🎓</span>Formaciones<small>Lectores pendientes o reprobados</small></button>
+        <button type="button" data-t="ERRORES"><span>📝</span>Errores de lectura<small>Retroalimentar a lectores con errores</small></button>
         <button type="button" data-t="PUNTO"><span>🤝</span>Puntos de encuentro<small>Oficina, fechas y tema</small></button>
         <button type="button" data-t="VALIDACION"><span>📍</span>Validación de un medidor<small>Uno por uno (varios: Cargar Excel)</small></button>
         <button type="button" data-t="OTRA"><span>📌</span>Otra actividad<small>Instrucción libre con evidencia</small></button>
@@ -150,7 +165,8 @@
         <div class="g3"><div><label class="lb">Supervisor *</label><select id="aSup"></select></div><div><label class="lb">Oficina *</label><select id="aOf"></select></div><div id="aSupInfo" style="font-size:12.5px;color:var(--t2);align-self:end;padding-bottom:10px"></div></div>
         <!-- Alcohol / caminata -->
         <div id="aLec" class="oculto">
-          <label class="lb">Lectores a evaluar *</label>
+          <div id="wForm" class="oculto" style="max-width:520px"><label class="lb">Formación *</label><select id="aForm1"></select></div>
+          <label class="lb" id="aLecL">Lectores a evaluar *</label>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
             <button class="btn sec peq" type="button" id="aSelSin">Sin una este mes</button><button class="btn sec peq" type="button" id="aSel30">Más de 30 días sin una</button>
             <button class="btn sec peq" type="button" id="aSelTodos">Todos</button><button class="btn sec peq" type="button" id="aSelNinguno">Ninguno</button>
@@ -190,9 +206,9 @@
       <div class="card"><h2>Carga masiva desde Excel</h2>
         <div class="g3"><div><label class="lb">¿Qué vas a cargar?</label><select id="eTipo"><option value="VALIDACION">📍 Validaciones en campo (medidores)</option><option value="AUTOPRODUCTOR">☀️ Ingreso de autoproductores</option></select></div>
           <div style="align-self:end"><label class="btn" style="width:100%;display:block">📂 Elegir archivo Excel<input type="file" id="eFile" accept=".xlsx,.xls,.csv" class="oculto"></label></div></div>
-        <div class="plants"><span>Plantillas para llenar:</span>
-          <a class="xls" href="Plantilla_Validaciones_en_Campo.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Validación en Campo</b></a>
-          <a class="xls" href="Plantilla_Autoproductores.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Autoproductores</b></a></div>
+        <div class="plants"><span>Plantilla para llenar:</span>
+          <a class="xls" id="xVal" href="Plantilla_Validaciones_en_Campo.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Validación en Campo</b></a>
+          <a class="xls" id="xAp" href="Plantilla_Autoproductores.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Autoproductores</b></a></div>
         <p id="eAyuda" style="font-size:12.5px;color:var(--t2);margin:10px 0 0"></p>
       </div>
       <div class="card oculto" id="eRev">
@@ -207,6 +223,20 @@
         <div class="tw" style="margin-top:10px;max-height:46vh"><table class="t" id="eTabla"></table></div>
         <button class="btn verde" type="button" id="eCrear" style="margin-top:12px;padding:13px 18px">✅ Crear asignaciones</button>
       </div>
+    </section>
+
+    <!-- EVALUACIÓN DE DESEMPEÑO -->
+    <section id="vEva" class="oculto">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+          <div><h2 style="margin:0">Evaluación de desempeño del mes</h2><p style="font-size:12.5px;color:var(--t2);margin:4px 0 0">Nota de 0 a 100 por cumplimiento en tiempo de las actividades asignadas, Check List y ASST del personal a cargo y constancia en campo. Los pesos se cambian en la pestaña PONDERACIONES del libro.</p></div>
+          <button class="btn" type="button" id="btnEvaPdf" style="background:#B00000">📄 Evaluación de desempeño (PDF)</button>
+        </div>
+        <div id="evaEscala" style="margin-top:10px"></div>
+      </div>
+      <div class="card" id="evaCoordCard"><h2>Coordinadores</h2><div class="tw" style="max-height:none" id="evaCoord"></div></div>
+      <div class="card"><h2>Supervisores</h2><div class="tw" style="max-height:none" id="evaSup"><div class="sub">⏳ Calculando…</div></div>
+        <p style="font-size:12px;color:var(--t2);margin:8px 0 0">— = sin actividades de ese tipo que ya debieran estar cumplidas (no cuenta en la nota; su peso se reparte entre los demás componentes). Toca un supervisor para ver su ficha.</p></div>
     </section>
 
     <!-- AUTORIZACIONES -->
@@ -243,12 +273,14 @@
     return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, args }) })
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; });
   }
-  const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], PUNTO: ['🤝', 'Punto de encuentro'], AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], OTRA: ['📌', 'Otra actividad'] };
+  const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], MOTO: ['🏍️', 'Revisión de moto'], FORMACION: ['🎓', 'Formación pendiente'], PUNTO: ['🤝', 'Punto de encuentro'],
+    AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
+  const PORLECTOR = { ALCOHOL: 1, CAMINATA: 1, MOTO: 1, FORMACION: 1, ERRORES: 1 };
   const EST = { CUMPLIDA: ['ok', 'Cumplida', 'var(--c-ok)'], TARDE: ['tarde', 'Cumplida tarde', 'var(--c-tarde)'], OTRO: ['otro', 'Hecha por otra persona', 'var(--c-otro)'],
                 PENDIENTE: ['pend', 'Pendiente', 'var(--c-pend)'], VENCIDA: ['venc', 'Vencida', 'var(--c-venc)'], CANCELADA: ['canc', 'Cancelada', '#A0A8BA'] };
   const ORDEN_EST = ['CUMPLIDA', 'TARDE', 'OTRO', 'PENDIENTE', 'VENCIDA'];
   const hecha = a => ['CUMPLIDA', 'TARDE', 'OTRO'].includes(a.est);
-  let PIN = sessionStorage.getItem('cr_pin') || '', C = null, T = null, VISTA = 'res';
+  let PIN = sessionStorage.getItem('cr_pin') || '', C = null, T = null, VISTA = 'res', LAB = null, EVA = null;
 
   /* ---------- Acceso ---------- */
   $('entrar').onclick = () => { const p = $('pin').value.trim(); if (!p) return; $('entrar').disabled = true; $('pErr').textContent = '';
@@ -278,6 +310,8 @@
   function cargar(aviso){
     const ym = $('fMes').value || C.hoy.slice(0, 7), [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
+    EVA = null; if (VISTA === 'eva') cargarEva();
+    LAB = null; api('labores', [PIN, ym + '-01', fin]).then(l => { LAB = l; if (VISTA === 'res') pintarLab(); }).catch(e => { $('lab').innerHTML = '<div class="sub">⚠ ' + esc(e.message) + '</div>'; });
     return api('tablero', [PIN, ym + '-01', fin]).then(d => { T = d; $('nbAut').textContent = d.nSol || ''; $('nbAut').classList.toggle('oculto', !d.nSol); $('info').textContent = 'Actualizado a las ' + d.hora + ' · ' + d.asig.length + ' actividades programadas en el mes'; pintar(); if (aviso) toast('✓ Actualizado'); })
       .catch(e => { if (/PIN/.test(e.message)) { sessionStorage.removeItem('cr_pin'); location.reload(); } toast('⚠ ' + e.message, 6000); })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
@@ -290,8 +324,8 @@
   }
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => ver(b.dataset.v));
   function ver(v){ VISTA = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    ['res', 'cal', 'asi', 'exc', 'det', 'aut'].forEach(x => $('v' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v)); if (v === 'aut') cargarSol(); pintar(); }
-  function pintar(){ if (!T) return; if (VISTA === 'res') pintarRes(); if (VISTA === 'cal') pintarCal(); if (VISTA === 'det') pintarDet(); }
+    ['res', 'cal', 'asi', 'exc', 'det', 'aut', 'eva'].forEach(x => $('v' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v)); if (v === 'aut') cargarSol(); if (v === 'eva' && !EVA) cargarEva(); pintar(); }
+  function pintar(){ if (!T) return; if (VISTA === 'eva') pintarEva(); if (VISTA === 'res') { pintarRes(); pintarLab(); } if (VISTA === 'cal') pintarCal(); if (VISTA === 'det') pintarDet(); }
   document.querySelectorAll('#vRes .kpi').forEach(k => k.onclick = () => { $('fEst').value = k.dataset.e; ver('det'); });
 
   /* ---------- Resumen ---------- */
@@ -345,10 +379,344 @@
     return 'https://wa.me/' + (s.t.length === 8 ? '502' + s.t : s.t) + '?text=' + encodeURIComponent(txt);
   }
   function resumen(a){
-    if (a.t === 'ALCOHOL' || a.t === 'CAMINATA') return a.ln + ' (' + a.lc + ')';
+    if (a.t === 'FORMACION') return a.ln + ' (' + a.lc + ') · ' + a.tema;
+    if (PORLECTOR[a.t]) return a.ln + ' (' + a.lc + ')';
     if (a.t === 'PUNTO') return a.o + ' · ' + (a.tema && !/^libre/i.test(a.tema) ? a.tema : 'tema libre');
     if (a.t === 'AUTOPRODUCTOR' || a.t === 'VALIDACION') return 'Medidor ' + (a.med || '—') + (a.nis ? ' · NIS ' + a.nis : '') + (a.it ? ' · Itin. ' + a.it : '');
     return a.tema;
+  }
+
+  /* ---------- Evaluación de desempeño ---------- */
+  const ESCALA = [[90, 'Excelente', '#0B6B3D', '#D8F2E1', [30, 158, 85]], [80, 'Muy bueno', '#1757ac', '#E1ECFC', [37, 125, 224]], [70, 'Bueno', '#5A6B00', '#EEF5C8', [130, 160, 0]],
+                  [60, 'Regular', '#8A4B00', '#FFF1DC', [217, 122, 0]], [0, 'Deficiente', '#B00000', '#FFE5E5', [220, 60, 61]]];
+  const califDe = n => n == null ? null : ESCALA.find(e => n >= e[0]);
+  const COMP = [['ALCOHOL', '🧪', 'Alcohol'], ['CAMINATA', '🚶', 'Caminatas'], ['MOTO', '🏍️', 'Motos'], ['FORMACION', '🎓', 'Formaciones'], ['PUNTO', '🤝', 'Puntos'], ['VALIDACION', '📍', 'Validaciones'],
+                ['AUTOPRODUCTOR', '☀️', 'Autoprod.'], ['ERRORES', '📝', 'Errores'], ['OTRA', '📌', 'Otras'], ['CHECK', '🏍', 'Check List'], ['ASST', '🦺', 'ASST'], ['CONSTANCIA', '📆', 'Constancia']];
+  function cargarEva(){
+    const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));
+    $('evaSup').innerHTML = '<div class="sub">⏳ Calculando (Check List y ASST del personal, labores diarias)…</div>';
+    return api('evaluacion', [PIN, ym + '-01', fin]).then(d => { EVA = d; if (VISTA === 'eva') pintarEva(); return d; }).catch(e => { $('evaSup').innerHTML = '<div class="sub">⚠ ' + esc(e.message) + '</div>'; throw e; });
+  }
+  function calcEva(){
+    if (!EVA || !T) return null;
+    const P = EVA.ponderacion, val = { CUMPLIDA: P.V_CUMPLIDA.v, TARDE: P.V_TARDE.v, OTRO: P.V_OTRO.v, VENCIDA: P.V_VENCIDA.v };
+    const reg = $('fReg').value, supF = $('fSup').value;
+    const sups = C.supervisores.filter(s => (!reg || s.r === reg) && (!supF || s.c === supF)).map(s => {
+      const A = T.asig.filter(a => a.cs === s.c && a.est !== 'CANCELADA'), comp = {}, act = {};
+      Object.keys(TIPO).forEach(t => { const q = A.filter(a => a.t === t), ex = q.filter(a => val[a.est] != null), k = cuenta(q);
+        act[t] = { asig: q.length, ex: ex.length, ok: k.CUMPLIDA || 0, tarde: k.TARDE || 0, otro: k.OTRO || 0, venc: k.VENCIDA || 0, pend: k.PENDIENTE || 0 };
+        comp[t] = ex.length ? Math.round(ex.reduce((x, a) => x + val[a.est], 0) / ex.length) : null; });
+      const per = EVA.personal[s.c] || { lec: 0, esp: 0, ck: 0, as: 0, peor: [] };
+      comp.CHECK = per.esp ? Math.round(per.ck * 100 / per.esp) : null; comp.ASST = per.esp ? Math.round(per.as * 100 / per.esp) : null;
+      const lab = EVA.lab[s.c] || {}, dias = Object.keys(lab).filter(f => new Date(f + 'T12:00').getDay() !== 0).length;
+      comp.CONSTANCIA = EVA.habiles ? Math.min(100, Math.round(dias * 100 / EVA.habiles)) : null;
+      let sw = 0, sv = 0; COMP.forEach(([k]) => { const w = (P[k] || {}).v || 0; if (comp[k] != null && w > 0) { sw += w; sv += w * comp[k]; } });
+      const exT = Object.values(act).reduce((x, a) => x + a.ex, 0), okT = Object.values(act).reduce((x, a) => x + a.ok, 0);
+      const coord = (C.coordinadores || []).find(x => x.regs.includes(s.r));
+      return { s, comp, act, per, dias, nota: sw ? Math.round(sv / sw) : null, tiempo: exT ? Math.round(okT * 100 / exT) : null, exT, okT, coord: coord ? coord.n : '' };
+    }).sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1));
+    const coords = (C.coordinadores || []).filter(x => !reg || x.regs.includes(reg)).map(x => {
+      const S = sups.filter(z => x.regs.includes(z.s.r) && z.nota != null), comp = {};
+      COMP.forEach(([k]) => { const v = S.map(z => z.comp[k]).filter(v => v != null); comp[k] = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; });
+      const t = S.map(z => z.tiempo).filter(v => v != null);
+      return { n: x.n, regs: x.regs, sups: sups.filter(z => x.regs.includes(z.s.r)), comp, nota: S.length ? Math.round(S.reduce((a, z) => a + z.nota, 0) / S.length) : null, tiempo: t.length ? Math.round(t.reduce((a, b) => a + b, 0) / t.length) : null };
+    }).sort((a, b) => (b.nota ?? -1) - (a.nota ?? -1));
+    return { sups, coords, P };
+  }
+  const badge = n => { const c = califDe(n); return c ? '<span class="cal5" style="background:' + c[3] + ';color:' + c[2] + '">' + c[1] + '</span>' : '<span style="color:var(--t2)">Sin datos</span>'; };
+  const celda = v => v == null ? '<td style="text-align:center;color:#A0A8BA">—</td>' : '<td style="text-align:center;font-weight:700;color:' + (v >= 90 ? '#0B6B3D' : v >= 70 ? '#8A4B00' : '#B00000') + '">' + v + '%</td>';
+  function pintarEva(){
+    const R = calcEva(); if (!R) { $('evaSup').innerHTML = '<div class="sub">⏳ Calculando…</div>'; return; }
+    const cols = COMP.filter(([k]) => (R.P[k] || {}).v > 0);
+    $('evaEscala').innerHTML = '<div class="ley">' + ESCALA.map((e, i) => '<span><i style="background:' + e[2] + '"></i>' + e[1] + ' ' + (i ? e[0] + '–' + (ESCALA[i - 1][0] - 1) : '90–100') + '</span>').join('') + '</div><div style="font-size:12px;color:var(--t2)">Pesos: ' +
+      cols.map(([k, ic, n]) => ic + ' ' + n + ' ' + R.P[k].v + '%').join(' · ') + ' · Valor por actividad: a tiempo ' + R.P.V_CUMPLIDA.v + ' · tarde ' + R.P.V_TARDE.v + ' · otra persona ' + R.P.V_OTRO.v + ' · vencida ' + R.P.V_VENCIDA.v + '</div>' +
+      (EVA.errCk || EVA.errAs ? '<div class="aviso n" style="margin-top:8px;cursor:default">⚠ No se pudo leer ' + [EVA.errCk ? 'el Check List' : '', EVA.errAs ? 'el ASST' : ''].filter(Boolean).join(' ni ') + ': ' + esc(EVA.errCk || EVA.errAs) + '</div>' : '');
+    const cab = '<th style="text-align:center">' + cols.map(([k, ic, n]) => ic + '<br><small>' + n + '</small>').join('</th><th style="text-align:center">') + '</th><th style="text-align:center">% a tiempo</th><th style="text-align:center">Nota</th><th>Calificación</th>';
+    $('evaCoordCard').classList.toggle('oculto', !R.coords.length || C.coord.regs !== 'TODAS' && R.coords.length < 1);
+    $('evaCoord').innerHTML = '<table class="t"><thead><tr><th>Coordinador</th><th>Región</th><th style="text-align:center">Superv.</th>' + cab + '</tr></thead><tbody>' + R.coords.map(x =>
+      '<tr><td><b>' + esc(x.n) + '</b></td><td>' + esc(x.regs.join(', ')) + '</td><td style="text-align:center">' + x.sups.length + '</td>' + cols.map(([k]) => celda(x.comp[k])).join('') + celda(x.tiempo) +
+      '<td style="text-align:center" class="nota">' + (x.nota ?? '—') + '</td><td>' + badge(x.nota) + '</td></tr>').join('') + '</tbody></table>';
+    $('evaSup').innerHTML = '<table class="t"><thead><tr><th>#</th><th>Supervisor</th><th>Región</th>' + cab + '</tr></thead><tbody>' + R.sups.map((x, i) =>
+      '<tr class="clic" data-s="' + x.s.c + '"><td>' + (i + 1) + '</td><td><b>' + esc(x.s.n) + '</b><br><small style="color:var(--t2)">' + esc(x.s.ofs.join(', ')) + '</small></td><td>' + esc(x.s.r) + '</td>' +
+      cols.map(([k]) => celda(x.comp[k])).join('') + celda(x.tiempo) + '<td style="text-align:center" class="nota">' + (x.nota ?? '—') + '</td><td>' + badge(x.nota) + '</td></tr>').join('') + '</tbody></table>';
+    $('evaSup').querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => fichaEva(R.sups.find(z => z.s.c === tr.dataset.s), R));
+  }
+  function fichaEva(x, R){
+    const cols = COMP.filter(([k]) => (R.P[k] || {}).v > 0), sw = cols.reduce((a, [k]) => a + (x.comp[k] != null ? R.P[k].v : 0), 0);
+    $('mHoja').innerHTML = '<h3>⭐ ' + esc(x.s.n) + '</h3><div class="sub">' + esc(x.s.ofs.join(', ') + ' · ' + x.s.r + (x.coord ? ' · Coordinador: ' + x.coord : '')) + '</div>' +
+      '<div style="display:flex;gap:16px;align-items:center;margin-bottom:10px"><div style="font-size:42px;font-weight:800;color:' + (califDe(x.nota) || [0, 0, '#6A7490'])[2] + '">' + (x.nota ?? '—') + '</div><div>' + badge(x.nota) + '<br><small style="color:var(--t2)">Cumplimiento a tiempo: ' + (x.tiempo ?? '—') + (x.tiempo != null ? '% (' + x.okT + ' de ' + x.exT + ')' : '') + '</small></div></div>' +
+      '<table class="t"><thead><tr><th>Componente</th><th style="text-align:center">Peso</th><th style="text-align:center">Resultado</th><th style="text-align:center">Aporte a la nota</th><th>Detalle</th></tr></thead><tbody>' +
+      cols.map(([k, ic]) => { const v = x.comp[k], w = R.P[k].v, a = x.act[k];
+        const det = a ? a.asig + ' asignadas · ' + a.ok + ' a tiempo · ' + a.tarde + ' tarde · ' + a.otro + ' por otra persona · ' + a.venc + ' vencidas' + (a.pend ? ' · ' + a.pend + ' por vencer' : '')
+          : k === 'CHECK' ? x.per.ck + ' de ' + x.per.esp + ' registros esperados (' + x.per.lec + ' lectores × ' + EVA.habiles + ' días)' : k === 'ASST' ? x.per.as + ' de ' + x.per.esp + ' registros esperados' : x.dias + ' de ' + EVA.habiles + ' días hábiles con registro';
+        return '<tr><td>' + ic + ' ' + esc(R.P[k].n) + '</td><td style="text-align:center">' + w + '%</td>' + celda(v) + '<td style="text-align:center">' + (v == null || !sw ? '—' : (v * w / sw).toFixed(1)) + '</td><td><small>' + esc(det) + '</small></td></tr>'; }).join('') +
+      '</tbody></table>' + (x.per.peor.length ? '<p style="font-size:12.5px;margin:10px 0 0"><b>Lectores con menos Check List/ASST:</b> ' + x.per.peor.map(p => esc(p[0]) + ' (' + p[1] + '/' + p[2] + ')').join(' · ') + '</p>' : '') +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+  /* PDF de evaluación de desempeño para RRHH y Gerencia de Operaciones */
+  $('btnEvaPdf').onclick = async () => {
+    const b = $('btnEvaPdf'), t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Generando PDF…';
+    try { await libsPdf(); if (!EVA) await cargarEva(); pdfEva(); } catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 6000); } finally { b.disabled = false; b.textContent = t0; }
+  };
+  function pdfEva(){
+    const R = calcEva(); if (!R) return;
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' }), M = 14, AZ = [0, 31, 110], RO = [230, 0, 0], GR = [106, 116, 144], TX = [26, 34, 56];
+    const cols = COMP.filter(([k]) => (R.P[k] || {}).v > 0);
+    const ym = $('fMes').value, mesTxt = new Date(ym + '-15T12:00').toLocaleDateString('es-GT', { month: 'long', year: 'numeric' }), mesT = mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1);
+    const ahora = new Date(), gen = ahora.toLocaleDateString('es-GT') + ' ' + ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+    let W = 210, H = 297; const tam = () => { W = doc.internal.pageSize.getWidth(); H = doc.internal.pageSize.getHeight(); };
+    const CON_E = {};
+    const enc = (tit, sub) => { tam(); CON_E[doc.getNumberOfPages()] = tit; doc.setFillColor(...AZ); doc.rect(0, 0, W, 26, 'F'); doc.setFillColor(...RO); doc.rect(0, 26, W, 1.2, 'F');
+      try { doc.setFillColor(255, 255, 255); doc.roundedRect(M, 5, 16, 16, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 6, 14, 14); } catch (e) {}
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(14.5); doc.text(tit, M + 21, 12.5);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(sub || ('Periodo: ' + mesT + ' · Generado: ' + gen + ' por ' + C.coord.n.split(' (')[0]), M + 21, 19.5); };
+    const sec = (t, y) => { doc.setTextColor(...AZ); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.text(t, M, y); return y + 4; };
+    const est = { theme: 'grid', margin: { left: M, right: M, top: 32, bottom: 14 }, styles: { fontSize: 8.2, cellPadding: 1.6, lineColor: [221, 226, 236], lineWidth: 0.2, textColor: TX }, headStyles: { fillColor: AZ, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247, 249, 252] } };
+    const colorNota = n => (califDe(n) || [0, 0, 0, 0, GR])[4];
+    const pctCell = d => { if (d.section !== 'body') return; const v = parseInt(d.cell.raw); if (!isNaN(v) && /%$/.test(String(d.cell.raw))) d.cell.styles.textColor = v >= 90 ? [11, 107, 61] : v >= 70 ? [138, 75, 0] : [176, 0, 0]; };
+    const fmtP = v => v == null ? '—' : v + '%';
+    /* Portada / resumen */
+    enc('Evaluación de desempeño · Supervisión de campo');
+    let y = sec('Escala de calificación y ponderación', 38);
+    doc.autoTable(Object.assign({}, est, { startY: y, head: [['Calificación', 'Nota']], body: ESCALA.map((e, i) => [e[1], i ? e[0] + ' – ' + (ESCALA[i - 1][0] - 1) : '90 – 100']), tableWidth: 60, styles: Object.assign({}, est.styles, { fontSize: 8 }),
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 0) { d.cell.styles.textColor = ESCALA[d.row.index][4]; d.cell.styles.fontStyle = 'bold'; } } }));
+    doc.autoTable(Object.assign({}, est, { startY: y, margin: Object.assign({}, est.margin, { left: M + 66 }), head: [['Componente evaluado', 'Peso']], body: cols.map(([k]) => [R.P[k].n, R.P[k].v + '%']),
+      styles: Object.assign({}, est.styles, { fontSize: 7.8, cellPadding: 1.2 }), columnStyles: { 1: { halign: 'center', cellWidth: 16 } } }));
+    y = doc.lastAutoTable.finalY + 4;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GR);
+    doc.text(doc.splitTextToSize('Cumplimiento en tiempo: cada actividad asignada que ya debía estar cumplida vale ' + R.P.V_CUMPLIDA.v + ' si se cumplió a tiempo, ' + R.P.V_TARDE.v + ' si se cumplió después de la fecha límite, ' + R.P.V_OTRO.v +
+      ' si la hizo otra persona y ' + R.P.V_VENCIDA.v + ' si venció sin cumplirse. Check List y ASST: registros del personal a cargo de lunes a sábado. Constancia: días hábiles con algún registro del supervisor. Si un componente no tiene datos en el periodo, su peso se reparte entre los demás.', W - 2 * M), M, y);
+    y += 14;
+    // Gráfica de notas (vertical)
+    if (y > H - 70) { doc.addPage('a4', 'portrait'); enc('Evaluación de desempeño · Supervisión de campo'); y = 38; }
+    y = sec('Nota de cada supervisor', y); const bw = W - 2 * M - 64;
+    R.sups.forEach(x => { if (y > H - 20) { doc.addPage('a4', 'portrait'); enc('Evaluación de desempeño · Supervisión de campo'); y = 38; }
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(...TX); doc.text(doc.splitTextToSize(x.s.n, 56)[0], M, y + 3.4);
+      doc.setFillColor(227, 231, 239); doc.rect(M + 58, y, bw, 4.6, 'F'); if (x.nota != null) { doc.setFillColor(...colorNota(x.nota)); doc.rect(M + 58, y, bw * x.nota / 100, 4.6, 'F'); }
+      doc.setFont('helvetica', 'bold'); doc.text(x.nota == null ? '—' : String(x.nota), M + 60 + bw, y + 3.6); y += 6.4; });
+    /* Resultados con todas las actividades (hoja horizontal) */
+    const TIT_H = 'Evaluación de desempeño · Resultados por actividad';
+    const hojaH = () => { doc.addPage('a4', 'landscape'); enc(TIT_H); return 36; };
+    const cabC = cols.map(([k, , n]) => n + '\n' + R.P[k].v + '%');
+    const nC = cols.length, colEst = {};
+    const colorCols = (d, filas, base) => { if (d.section === 'head' && d.column.index >= base) d.cell.styles.halign = 'center';
+      if (d.section !== 'body') return; if (d.column.index >= base) d.cell.styles.halign = 'center'; pctCell(d);
+      if (d.column.index >= base + nC + 1) { d.cell.styles.textColor = colorNota(filas[d.row.index].nota); d.cell.styles.fontStyle = 'bold'; } };
+    const estH = Object.assign({}, est, { margin: { left: M, right: M, top: 32, bottom: 14 }, styles: Object.assign({}, est.styles, { fontSize: 7.4, cellPadding: 1.3, valign: 'middle' }), headStyles: Object.assign({}, est.headStyles, { fontSize: 7, valign: 'middle' }) });
+    y = hojaH();
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...GR);
+    doc.text('Cada columna muestra el resultado (0 a 100%) en esa actividad y, debajo del nombre, su peso en la nota. "—" = no tuvo actividades de ese tipo en el periodo (su peso se reparte entre las demás).', M, y); y += 6;
+    if (R.coords.length) { y = sec('Resultados por coordinador (promedio de sus supervisores)', y);
+      doc.autoTable(Object.assign({}, estH, { startY: y, head: [['Coordinador', 'Región', ...cabC, '% a tiempo', 'Nota', 'Calificación']],
+        body: R.coords.map(x => [x.n.split(' (')[0], x.regs.join(', '), ...cols.map(([k]) => fmtP(x.comp[k])), fmtP(x.tiempo), x.nota ?? '—', (califDe(x.nota) || [0, 'Sin datos'])[1]]),
+        columnStyles: { 0: { cellWidth: 30 } }, didParseCell: d => colorCols(d, R.coords, 2) }));
+      y = doc.lastAutoTable.finalY + 8; }
+    if (y > H - 14 - 14 - R.sups.length * 6) y = hojaH();
+    y = sec('Ranking de supervisores', y);
+    doc.autoTable(Object.assign({}, estH, { startY: y, head: [['#', 'Supervisor', 'Región', ...cabC, '% a tiempo', 'Nota', 'Calificación']],
+      body: R.sups.map((x, i) => [i + 1, x.s.n, x.s.r, ...cols.map(([k]) => fmtP(x.comp[k])), fmtP(x.tiempo), x.nota ?? '—', (califDe(x.nota) || [0, 'Sin datos'])[1]]),
+      columnStyles: { 0: { halign: 'center', cellWidth: 6 }, 1: { cellWidth: 50 } }, didParseCell: d => colorCols(d, R.sups, 3) }));
+    /* Ficha por persona */
+    const firmas = (y, roles) => { const w = (W - 2 * M - (roles.length - 1) * 8) / roles.length; if (y + 12 > H - 17) { const t = CON_E[doc.getNumberOfPages()] || ''; doc.addPage('a4', 'portrait'); enc(t); y = 40; } y = Math.min(Math.max(y + 12, H - 40), H - 17);
+      roles.forEach((r, i) => { const x = M + i * (w + 8); doc.setDrawColor(...GR); doc.line(x, y, x + w, y); doc.setFontSize(8); doc.setTextColor(...GR); doc.setFont('helvetica', 'normal'); doc.text(r, x + w / 2, y + 4, { align: 'center' }); }); };
+    const notaGrande = (n, y, extra) => { doc.setDrawColor(213, 219, 231); doc.setFillColor(247, 249, 252); doc.roundedRect(M, y, W - 2 * M, 26, 3, 3, 'FD');
+      doc.setTextColor(...colorNota(n)); doc.setFont('helvetica', 'bold'); doc.setFontSize(30); doc.text(n == null ? '—' : String(n), M + 8, y + 18);
+      doc.setFontSize(15); doc.text((califDe(n) || [0, 'Sin datos'])[1], M + 36, y + 12); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...GR); doc.text(extra, M + 36, y + 19); return y + 32; };
+    const obs = (comp, y) => { const f = cols.filter(([k]) => comp[k] != null && comp[k] >= 90).map(([, , n]) => n), m = cols.filter(([k]) => comp[k] != null && comp[k] < 70).map(([k, , n]) => n + ' (' + comp[k] + '%)');
+      y = sec('Observaciones', y); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...TX);
+      doc.text(doc.splitTextToSize('Fortalezas: ' + (f.length ? f.join(', ') : 'sin componentes en 90% o más.'), W - 2 * M), M, y + 1);
+      doc.text(doc.splitTextToSize('Áreas de mejora: ' + (m.length ? m.join(', ') : 'ningún componente por debajo de 70%.'), W - 2 * M), M, y + 7);
+      doc.setTextColor(...GR); doc.text('Comentarios del evaluador: ______________________________________________________________________________', M, y + 15);
+      doc.text('_______________________________________________________________________________________________________', M, y + 22); return y + 26; };
+    R.coords.forEach(x => {
+      doc.addPage('a4', 'portrait'); enc('Ficha de evaluación · Coordinador regional');
+      let y = sec('Datos del evaluado', 38); doc.autoTable(Object.assign({}, est, { startY: y, theme: 'plain', body: [['Nombre', x.n.split(' (')[0], 'Puesto', 'Coordinador regional'], ['Región', x.regs.join(', '), 'Periodo', mesT], ['Supervisores a cargo', String(x.sups.length), 'Evaluó', C.coord.n.split(' (')[0]]],
+        styles: Object.assign({}, est.styles, { fontSize: 9 }), columnStyles: { 0: { fontStyle: 'bold', textColor: GR, cellWidth: 36 }, 2: { fontStyle: 'bold', textColor: GR, cellWidth: 22 } } }));
+      y = notaGrande(x.nota, doc.lastAutoTable.finalY + 4, 'Promedio de las notas de sus supervisores · Cumplimiento a tiempo promedio: ' + fmtP(x.tiempo));
+      y = sec('Supervisores a cargo', y);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Supervisor', 'Oficinas', '% a tiempo', 'Check List', 'ASST', 'Nota', 'Calificación']],
+        body: x.sups.map(z => [z.s.n, z.s.ofs.join(', '), fmtP(z.tiempo), fmtP(z.comp.CHECK), fmtP(z.comp.ASST), z.nota ?? '—', (califDe(z.nota) || [0, 'Sin datos'])[1]]),
+        columnStyles: { 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center', fontStyle: 'bold' } },
+        didParseCell: d => { pctCell(d); if (d.section === 'body' && d.column.index >= 5) { d.cell.styles.textColor = colorNota(x.sups[d.row.index].nota); d.cell.styles.fontStyle = 'bold'; } } }));
+      y = sec('Promedio de la región por componente', doc.lastAutoTable.finalY + 8);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Componente', 'Peso', 'Resultado promedio']], body: cols.map(([k]) => [R.P[k].n, R.P[k].v + '%', fmtP(x.comp[k])]), columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center', fontStyle: 'bold' } }, didParseCell: d => { if (d.column.index === 2) pctCell(d); } }));
+      y = obs(x.comp, doc.lastAutoTable.finalY + 8);
+      firmas(y, ['Evaluado', 'Jefe de Operaciones', 'Gerencia de Operaciones']);
+    });
+    R.sups.forEach(x => {
+      doc.addPage('a4', 'portrait'); enc('Ficha de evaluación · Supervisor');
+      let y = sec('Datos del evaluado', 38); doc.autoTable(Object.assign({}, est, { startY: y, theme: 'plain', body: [['Nombre', x.s.n, 'Código', x.s.c], ['Puesto', 'Supervisor de campo', 'Región', x.s.r], ['Oficinas a cargo', x.s.ofs.join(', '), 'Periodo', mesT], ['Coordinador', x.coord || '—', 'Personal a cargo', x.per.lec + ' lectores']],
+        styles: Object.assign({}, est.styles, { fontSize: 9 }), columnStyles: { 0: { fontStyle: 'bold', textColor: GR, cellWidth: 32 }, 2: { fontStyle: 'bold', textColor: GR, cellWidth: 28 } } }));
+      y = notaGrande(x.nota, doc.lastAutoTable.finalY + 4, 'Cumplimiento a tiempo: ' + fmtP(x.tiempo) + (x.exT ? ' (' + x.okT + ' de ' + x.exT + ' actividades)' : '') + ' · Días con registro: ' + x.dias + ' de ' + EVA.habiles);
+      y = sec('Detalle de la nota', y);
+      const sw = cols.reduce((a, [k]) => a + (x.comp[k] != null ? R.P[k].v : 0), 0);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Componente', 'Peso', 'Resultado', 'Aporte', 'Detalle']],
+        body: cols.map(([k]) => { const a = x.act[k], v = x.comp[k];
+          const det = a ? (a.asig ? a.asig + ' asignadas: ' + a.ok + ' a tiempo, ' + a.tarde + ' tarde, ' + a.otro + ' por otra persona, ' + a.venc + ' vencidas' + (a.pend ? ', ' + a.pend + ' por vencer' : '') : 'Sin asignaciones')
+            : k === 'CHECK' ? x.per.ck + ' de ' + x.per.esp + ' registros esperados' : k === 'ASST' ? x.per.as + ' de ' + x.per.esp + ' registros esperados' : x.dias + ' de ' + EVA.habiles + ' días hábiles';
+          return [R.P[k].n, R.P[k].v + '%', fmtP(v), v == null || !sw ? '—' : (v * R.P[k].v / sw).toFixed(1), det]; }),
+        foot: [['Nota final', '', '', x.nota == null ? '—' : String(x.nota), (califDe(x.nota) || [0, 'Sin datos'])[1]]],
+        footStyles: { fillColor: [238, 243, 255], textColor: AZ, fontStyle: 'bold' },
+        styles: Object.assign({}, est.styles, { fontSize: 7.8 }), columnStyles: { 0: { cellWidth: 50 }, 1: { halign: 'center', cellWidth: 13 }, 2: { halign: 'center', cellWidth: 18, fontStyle: 'bold' }, 3: { halign: 'center', cellWidth: 14 } }, didParseCell: d => { if (d.column.index === 2) pctCell(d); } }));
+      y = doc.lastAutoTable.finalY + 6;
+      if (x.per.peor.length) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.2); doc.setTextColor(...TX);
+        doc.text(doc.splitTextToSize('Lectores con menos Check List / ASST registrados (días): ' + x.per.peor.map(p => p[0] + ' ' + p[1] + '/' + p[2]).join(' · '), W - 2 * M), M, y); y += 9; }
+      y = obs(x.comp, y + 2);
+      firmas(y, ['Evaluado', 'Coordinador regional', 'Jefe de Operaciones', 'Gerencia de Operaciones']);
+    });
+    const n = doc.getNumberOfPages();
+    let ultE = ''; for (let i = 1; i <= n; i++) { if (CON_E[i]) ultE = CON_E[i]; else { doc.setPage(i); enc(ultE + ' (continuación)'); } }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); tam(); doc.setFontSize(7.5); doc.setTextColor(...GR); doc.setFont('helvetica', 'normal');
+      doc.text('COMSEGSA Lecturas · Evaluación de desempeño · Elaborado por Jefatura de Operaciones', M, H - 7); doc.text('Página ' + i + ' de ' + n, W - M, H - 7, { align: 'right' }); }
+    doc.save('Evaluacion_Desempeno_Supervision_' + ym + '.pdf'); toast('✓ PDF de evaluación descargado');
+  }
+
+  /* ---------- Labores diarias ---------- */
+  const LTIP = { a: ['🧪', 'Pruebas de alcohol'], c: ['🚶', 'Caminatas'], m: ['🏍️', 'Revisiones de moto'], p: ['🤝', 'Puntos de encuentro'], v: ['📍', 'Validaciones'], o: ['📌', 'Otras y errores'] };
+  function datosLab(){
+    if (!LAB) return null;
+    const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate(), dias = [];
+    for (let d = 1; d <= nd; d++) { const f = ym + '-' + String(d).padStart(2, '0'), w = new Date(f + 'T12:00').getDay(); dias.push({ f, d, dom: w === 0, fut: f > LAB.hoy }); }
+    const hab = dias.filter(x => !x.dom && !x.fut).length;
+    const sups = C.supervisores.filter(s => (!$('fReg').value || s.r === $('fReg').value) && (!$('fSup').value || s.c === $('fSup').value)).map(s => {
+      const reg = LAB.sup[s.c] || {}, tot = k => Object.values(reg).reduce((a, x) => a + (k ? (x[k] || 0) : x.a + x.c + (x.m || 0) + x.p + x.v + x.o), 0);
+      const conReg = dias.filter(x => !x.fut && reg[x.f]).length, sinReg = dias.filter(x => !x.dom && !x.fut && !reg[x.f]).length;
+      return { s, reg, conReg, sinReg, hab, total: tot(), porTipo: Object.keys(LTIP).reduce((o, k) => (o[k] = tot(k), o), {}) };
+    }).sort((a, b) => b.sinReg - a.sinReg || a.s.n.localeCompare(b.s.n));
+    return { dias, hab, sups };
+  }
+  function pintarLab(){
+    const D = datosLab(); if (!D) { $('lab').innerHTML = '<div class="sub">⏳ Cargando…</div>'; return; }
+    const sumD = r => r ? r.a + r.c + (r.m || 0) + r.p + r.v + r.o : 0;
+    $('lab').innerHTML = '<table class="lab"><thead><tr><th class="n">Supervisor</th>' + D.dias.map(x => '<th' + (x.dom ? ' style="color:#C0C6D4"' : '') + '>' + x.d + '<br><span style="font-weight:600">' + 'DLMMJVS'[new Date(x.f + 'T12:00').getDay()] + '</span></th>').join('') + '<th>Días con registro</th><th>Hábiles sin registro</th><th>Total</th></tr></thead><tbody>' +
+      D.sups.map(x => '<tr><td class="n">' + esc(x.s.n) + '<br><small style="color:var(--t2)">' + esc(x.s.ofs.join(', ')) + '</small></td>' + D.dias.map(d => { const r = x.reg[d.f], n = sumD(r);
+        const cls = d.fut ? 'fut' : n >= 3 ? 'si' : n ? 'si2' : d.dom ? 'dom' : 'no';
+        return '<td class="' + cls + '" data-s="' + x.s.c + '" data-f="' + d.f + '" title="' + esc(fb(d.f)) + ': ' + n + ' registros">' + (n || (d.fut || d.dom ? '' : '0')) + '</td>'; }).join('') +
+        '<td class="tot">' + x.conReg + ' / ' + x.hab + '</td><td class="tot" style="color:' + (x.sinReg ? '#B00000' : '#0B6B3D') + '">' + x.sinReg + '</td><td class="tot">' + x.total + '</td></tr>').join('') + '</tbody></table>';
+    $('lab').querySelectorAll('td[data-f]').forEach(td => td.onclick = () => { if (td.classList.contains('fut')) return;
+      const x = D.sups.find(z => z.s.c === td.dataset.s), r = x.reg[td.dataset.f];
+      $('mHoja').innerHTML = '<h3>' + esc(x.s.n) + '</h3><div class="sub">' + esc(fb(td.dataset.f)) + ' · ' + new Date(td.dataset.f + 'T12:00').toLocaleDateString('es-GT', { weekday: 'long' }) + '</div>' +
+        (r ? '<table class="t">' + Object.keys(LTIP).filter(k => r[k]).map(k => '<tr><td>' + LTIP[k][0] + ' ' + LTIP[k][1] + '</td><td style="text-align:right;font-weight:800">' + r[k] + '</td></tr>').join('') + '</table>'
+           : '<div class="aviso r" style="cursor:default">Sin ningún registro este día (pruebas de alcohol, caminatas, puntos de encuentro ni validaciones).</div>') +
+        '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
+      $('modal').style.display = 'flex'; $('mX').onclick = cerrarM; });
+  }
+
+  /* ---------- PDF de seguimiento para gerencia ---------- */
+  function libsPdf(){
+    const js = u => new Promise((ok, mal) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el generador de PDF')); document.head.appendChild(s); });
+    return (window.jspdf ? Promise.resolve() : js('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'))
+      .then(() => window.jspdf.jsPDF.API.autoTable ? null : js('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));
+  }
+  $('btnPdf').onclick = async () => {
+    if (!T) return; const b = $('btnPdf'), t0 = b.textContent; b.disabled = true; b.textContent = '⏳ Generando PDF…';
+    try { await libsPdf(); if (!LAB) LAB = await api('labores', [PIN, $('fMes').value + '-01', T.asig.reduce((m, a) => a.fp > m ? a.fp : m, $('fMes').value + '-28')]); armarPdf(); }
+    catch (e) { toast('⚠ ' + (e.message || 'No se pudo generar el PDF'), 6000); } finally { b.disabled = false; b.textContent = t0; }
+  };
+  function armarPdf(){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    const W = 297, H = 210, M = 12, AZ = [0, 31, 110], RO = [230, 0, 0], GR = [106, 116, 144], TX = [26, 34, 56];
+    const COL = { CUMPLIDA: [30, 158, 85], TARDE: [124, 197, 154], OTRO: [37, 125, 224], PENDIENTE: [242, 166, 0], VENCIDA: [220, 60, 61] };
+    const L = filtradas(true).filter(a => a.est !== 'CANCELADA'), c = cuenta(L), ok = (c.CUMPLIDA || 0) + (c.TARDE || 0) + (c.OTRO || 0);
+    const cerr = L.filter(a => a.fp <= T.hoy || hecha(a)), pc = cerr.length ? Math.round(cerr.filter(hecha).length * 100 / cerr.length) : 0;
+    const ym = $('fMes').value, mesTxt = new Date(ym + '-15T12:00').toLocaleDateString('es-GT', { month: 'long', year: 'numeric' });
+    const filtro = [$('fReg').value ? 'Región ' + $('fReg').value : (C.coord.regs === 'TODAS' ? 'Todas las regiones' : 'Región ' + C.coord.regs.join(', ')),
+      $('fSup').value ? (C.supervisores.find(s => s.c === $('fSup').value) || {}).n : '', $('fTipo').value ? TIPO[$('fTipo').value][1] : ''].filter(Boolean).join(' · ');
+    const ahora = new Date(), gen = ahora.toLocaleDateString('es-GT') + ' ' + ahora.toLocaleTimeString('es-GT', { hour: '2-digit', minute: '2-digit' });
+    const CON_ENC = {};
+    const enc = (tit) => { CON_ENC[doc.getNumberOfPages()] = tit; doc.setFillColor(...AZ); doc.rect(0, 0, W, 24, 'F'); doc.setFillColor(...RO); doc.rect(0, 24, W, 1.2, 'F');
+      try { doc.setFillColor(255, 255, 255); doc.roundedRect(M, 4, 16, 16, 2, 2, 'F'); doc.addImage(document.querySelector('header img').src, 'PNG', M + 1, 5, 14, 14); } catch (e) {}
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(tit, M + 21, 11);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.text('Cronograma de Supervisores · ' + mesTxt.charAt(0).toUpperCase() + mesTxt.slice(1) + ' · ' + filtro + ' · Generado: ' + gen, M + 21, 18); };
+    const tituloSec = (s, y) => { doc.setTextColor(...AZ); doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.text(s, M, y); return y + 4; };
+    const estilo = { theme: 'grid', margin: { left: M, right: M, top: 31, bottom: 14 }, styles: { fontSize: 8, cellPadding: 1.5, lineColor: [221, 226, 236], lineWidth: 0.2, textColor: TX }, headStyles: { fillColor: AZ, textColor: 255, fontStyle: 'bold' }, alternateRowStyles: { fillColor: [247, 249, 252] } };
+    const barraApil = (x, y, w, h, k, tot) => { let xx = x; doc.setFillColor(227, 231, 239); doc.rect(x, y, w, h, 'F');
+      ['CUMPLIDA', 'TARDE', 'OTRO', 'PENDIENTE', 'VENCIDA'].forEach(e => { if (!k[e] || !tot) return; const ww = w * k[e] / tot; doc.setFillColor(...COL[e]); doc.rect(xx, y, Math.max(ww - 0.4, 0.3), h, 'F'); xx += ww; }); };
+    const leyenda = (x, y) => { [['CUMPLIDA', 'Cumplida'], ['TARDE', 'Cumplida tarde'], ['OTRO', 'Por otra persona'], ['PENDIENTE', 'Pendiente'], ['VENCIDA', 'Vencida']].forEach(([e, t], i) => {
+      doc.setFillColor(...COL[e]); doc.rect(x + i * 38, y - 2.6, 3, 3, 'F'); doc.setTextColor(...GR); doc.setFontSize(8); doc.setFont('helvetica', 'normal'); doc.text(t, x + i * 38 + 4.5, y); }); };
+    /* Página 1: resumen y avance por categoría */
+    enc('Seguimiento de actividades de supervisores');
+    const kp = [['Asignadas', String(L.length), AZ], ['Cumplidas', String(ok), COL.CUMPLIDA], ['Pendientes', String(c.PENDIENTE || 0), [179, 122, 0]], ['Vencidas', String(c.VENCIDA || 0), COL.VENCIDA],
+      ['Por otra persona', String(c.OTRO || 0), COL.OTRO], ['Cumplimiento al día', pc + '%', pc >= 90 ? COL.CUMPLIDA : pc >= 70 ? [179, 122, 0] : COL.VENCIDA]];
+    const bw = (W - 2 * M - 5 * 4) / 6; let y = 31;
+    kp.forEach((k, i) => { const x = M + i * (bw + 4); doc.setDrawColor(213, 219, 231); doc.setFillColor(247, 249, 252); doc.roundedRect(x, y, bw, 20, 2, 2, 'FD');
+      doc.setTextColor(...k[2]); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text(k[1], x + bw / 2, y + 10, { align: 'center' });
+      doc.setTextColor(...GR); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(k[0], x + bw / 2, y + 16, { align: 'center' }); });
+    y = tituloSec('Avance por categoría de actividad', y + 30);
+    const tipos = Object.keys(TIPO).filter(t => L.some(a => a.t === t));
+    const cw = W - 2 * M - 75;
+    tipos.forEach(t => { const q = L.filter(a => a.t === t), k = cuenta(q), okq = q.filter(hecha).length;
+      doc.setTextColor(...TX); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5); doc.text(TIPO[t][1], M, y + 4.2);
+      barraApil(M + 48, y, cw, 6, k, q.length);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(okq + ' de ' + q.length + ' · ' + Math.round(okq * 100 / q.length) + '%', M + 50 + cw, y + 4.2); y += 9; });
+    if (!tipos.length) { doc.setTextColor(...GR); doc.setFontSize(10); doc.text('Sin actividades asignadas en este filtro.', M, y + 4); y += 8; }
+    leyenda(M + 48, y + 3); y += 9;
+    doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Actividad', 'Asignadas', 'Cumplidas', 'Cumplidas tarde', 'Por otra persona', 'Pendientes', 'Vencidas', '% cumplimiento']],
+      body: tipos.map(t => { const q = L.filter(a => a.t === t), k = cuenta(q); return [TIPO[t][1], q.length, k.CUMPLIDA || 0, k.TARDE || 0, k.OTRO || 0, k.PENDIENTE || 0, k.VENCIDA || 0, Math.round(q.filter(hecha).length * 100 / q.length) + '%']; }),
+      columnStyles: { 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'center', textColor: COL.VENCIDA, fontStyle: 'bold' }, 7: { halign: 'center', fontStyle: 'bold' } } }));
+    /* Página 2: cumplimiento por supervisor */
+    doc.addPage(); enc('Cumplimiento por supervisor'); y = tituloSec('Avance de cada supervisor (ordenado del menor al mayor cumplimiento)', 33);
+    const S = {}; L.forEach(a => (S[a.cs] = S[a.cs] || { c: a.cs, n: a.sn, L: [] }).L.push(a));
+    C.supervisores.filter(s => (!$('fReg').value || s.r === $('fReg').value) && (!$('fSup').value || s.c === $('fSup').value)).forEach(s => { if (!S[s.c]) S[s.c] = { c: s.c, n: s.n, L: [] }; });
+    const FS = Object.values(S).map(x => { const k = cuenta(x.L), cer = x.L.filter(a => a.fp <= T.hoy || hecha(a)); return Object.assign(x, { k, p: cer.length ? Math.round(cer.filter(hecha).length * 100 / cer.length) : null }); })
+      .sort((a, b) => (a.p ?? 101) - (b.p ?? 101) || b.L.length - a.L.length);
+    const gw = W - 2 * M - 95;
+    FS.forEach(x => { if (y > H - 22) { doc.addPage(); enc('Cumplimiento por supervisor'); y = 33; }
+      const s = C.supervisores.find(z => z.c === x.c) || {};
+      doc.setTextColor(...TX); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.8); doc.text(doc.splitTextToSize(x.n, 62)[0], M, y + 3.8);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...GR); doc.text((s.ofs || []).join(', ').slice(0, 40), M, y + 7.3);
+      if (x.L.length) barraApil(M + 66, y + 0.5, gw, 5.5, x.k, x.L.length); else { doc.setFontSize(8); doc.text('Sin actividades', M + 66, y + 4.2); }
+      doc.setTextColor(...(x.p == null ? GR : x.p >= 90 ? COL.CUMPLIDA : x.p >= 70 ? [179, 122, 0] : COL.VENCIDA)); doc.setFont('helvetica', 'bold'); doc.setFontSize(9.5);
+      doc.text(x.p == null ? '—' : x.p + '%', M + 70 + gw, y + 4.3);
+      doc.setTextColor(...GR); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.text(x.L.filter(hecha).length + '/' + x.L.length + (x.k.VENCIDA ? ' · ' + x.k.VENCIDA + ' venc.' : ''), M + 84 + gw, y + 4.3);
+      y += 10; });
+    leyenda(M + 66, y + 2); y += 8;
+    doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Supervisor', 'Región', ...tipos.map(t => TIPO[t][1]), 'Pendientes', 'Vencidas', '% al día']],
+      body: FS.map(x => { const s = C.supervisores.find(z => z.c === x.c) || {}; return [x.n, s.r || '', ...tipos.map(t => { const q = x.L.filter(a => a.t === t); return q.length ? q.filter(hecha).length + '/' + q.length : '—'; }), x.k.PENDIENTE || 0, x.k.VENCIDA || 0, x.p == null ? '—' : x.p + '%']; }),
+      styles: Object.assign({}, estilo.styles, { halign: 'center' }), columnStyles: { 0: { halign: 'left', cellWidth: 60 } },
+      didParseCell: d => { if (d.section === 'body' && d.column.index === tipos.length + 3 && +d.cell.raw > 0) { d.cell.styles.textColor = COL.VENCIDA; d.cell.styles.fontStyle = 'bold'; } } }));
+    /* Página 3: labores diarias */
+    const DL = datosLab();
+    if (DL) {
+      doc.addPage(); enc('Labores diarias de los supervisores');
+      y = tituloSec('Registros por día (pruebas de alcohol, caminatas, puntos de encuentro, validaciones y otras actividades, asignados o no)', 33);
+      const sumD = r => r ? r.a + r.c + (r.m || 0) + r.p + r.v + r.o : 0;
+      doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Supervisor', ...DL.dias.map(d => String(d.d)), 'Días', 'Sin reg.', 'Total']],
+        body: DL.sups.map(x => [x.s.n, ...DL.dias.map(d => d.fut ? '' : String(sumD(x.reg[d.f]) || (d.dom ? '' : '0'))), x.conReg + '/' + x.hab, x.sinReg, x.total]),
+        styles: Object.assign({}, estilo.styles, { fontSize: 6.8, cellPadding: 1, halign: 'center' }), headStyles: Object.assign({}, estilo.headStyles, { fontSize: 6.8, halign: 'center' }),
+        columnStyles: { 0: { halign: 'left', cellWidth: 46, fontSize: 7.2 } },
+        didParseCell: d => { if (d.section !== 'body') return; const i = d.column.index - 1; if (i < 0 || i >= DL.dias.length) { if (i === DL.dias.length + 1 && +d.cell.raw > 0) { d.cell.styles.textColor = COL.VENCIDA; d.cell.styles.fontStyle = 'bold'; } return; }
+          const dd = DL.dias[i], n = +d.cell.raw || 0; if (dd.fut) return; if (n >= 3) { d.cell.styles.fillColor = [30, 158, 85]; d.cell.styles.textColor = 255; } else if (n) { d.cell.styles.fillColor = [124, 197, 154]; d.cell.styles.textColor = [11, 61, 34]; }
+          else if (dd.dom) d.cell.styles.fillColor = [238, 241, 246]; else { d.cell.styles.fillColor = [248, 220, 220]; d.cell.styles.textColor = COL.VENCIDA; d.cell.styles.fontStyle = 'bold'; } } }));
+      y = doc.lastAutoTable.finalY + 6;
+      doc.setFontSize(8); doc.setTextColor(...GR); doc.text('Verde oscuro: 3 o más registros · Verde claro: 1 o 2 · Rojo: día hábil (lunes a sábado) sin ningún registro · Gris: domingo. "Días" = días con registro / días hábiles transcurridos.', M, y);
+      y += 8; if (y > H - 40) { doc.addPage(); enc('Labores diarias de los supervisores'); y = 33; }
+      y = tituloSec('Total del mes por tipo de registro', y);
+      doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Supervisor', ...Object.keys(LTIP).map(k => LTIP[k][1]), 'Total', 'Días con registro', 'Días hábiles sin registro']],
+        body: DL.sups.map(x => [x.s.n, ...Object.keys(LTIP).map(k => x.porTipo[k]), x.total, x.conReg + ' de ' + x.hab, x.sinReg]),
+        styles: Object.assign({}, estilo.styles, { halign: 'center' }), columnStyles: { 0: { halign: 'left', cellWidth: 60 } },
+        didParseCell: d => { if (d.section === 'body' && d.column.index === Object.keys(LTIP).length + 3 && +d.cell.raw > 0) { d.cell.styles.textColor = COL.VENCIDA; d.cell.styles.fontStyle = 'bold'; } } }));
+    }
+    /* Página 4: vencidas y alertas */
+    const V = L.filter(a => a.est === 'VENCIDA').sort((a, b) => a.fl.localeCompare(b.fl)), AL = L.filter(a => a.ev && a.ev.alerta);
+    if (V.length || AL.length) {
+      doc.addPage(); enc('Actividades vencidas y alertas'); y = 33;
+      if (V.length) { y = tituloSec('Actividades vencidas sin cumplir (' + V.length + ')', y);
+        doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Supervisor', 'Oficina', 'Actividad', 'Detalle', 'Programada', 'Límite', 'Días de atraso']],
+          body: V.slice(0, 200).map(a => [a.sn, a.o, TIPO[a.t][1], resumen(a), fb(a.fp), fb(a.fl), diasEntre(a.fl, T.hoy)]), columnStyles: { 6: { halign: 'center', textColor: COL.VENCIDA, fontStyle: 'bold' } } }));
+        y = doc.lastAutoTable.finalY + 8; }
+      if (AL.length) { if (y > H - 40) { doc.addPage(); enc('Actividades vencidas y alertas'); y = 33; } y = tituloSec('Alertas encontradas (' + AL.length + ')', y);
+        doc.autoTable(Object.assign({}, estilo, { startY: y, head: [['Supervisor', 'Actividad', 'Detalle', 'Fecha', 'Alerta']],
+          body: AL.map(a => [a.sn, TIPO[a.t][1], resumen(a), a.ev ? fb(a.ev.f) : '', a.ev ? a.ev.det : '']), columnStyles: { 4: { textColor: COL.VENCIDA } } })); }
+    }
+    const n = doc.getNumberOfPages();
+    let ultTit = '';   // páginas donde continúa una tabla: llevan el mismo encabezado
+    for (let i = 1; i <= n; i++) { if (CON_ENC[i]) ultTit = CON_ENC[i]; else { doc.setPage(i); enc(ultTit + ' (continuación)'); } }
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GR); doc.setFont('helvetica', 'normal');
+      doc.text('COMSEGSA Lecturas · Cronograma de Supervisores · Seguimiento para Gerencia de Operaciones', M, H - 6); doc.text('Página ' + i + ' de ' + n, W - M, H - 6, { align: 'right' }); }
+    const limpio = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    doc.save('Seguimiento_Supervisores_' + limpio(filtro) + '_' + ym + '.pdf'); toast('✓ PDF descargado');
   }
 
   /* ---------- Calendario ---------- */
@@ -515,8 +883,11 @@
     $('aDias').onchange = prevAsig; $('aBusca').oninput = pintarLec; $('aIrExc').onclick = () => { $('eTipo').value = 'AUTOPRODUCTOR'; $('eTipo').onchange(); ver('exc'); };
     const marcar = f => { lecsOf().forEach(l => { if (f(l)) SELEC.add(l.c); else SELEC.delete(l.c); }); pintarLec(); prevAsig(); };
     const k = () => AT === 'ALCOHOL' ? 'ua' : 'uc';
-    $('aSelSin').onclick = () => marcar(l => !l[k()] || l[k()].slice(0, 7) < C.hoy.slice(0, 7));
-    $('aSel30').onclick = () => marcar(l => !l[k()] || diasEntre(l[k()], C.hoy) > 30);
+    const fsel = () => $('aForm1').value;
+    $('aSelSin').onclick = () => marcar(l => AT === 'MOTO' ? !l.um || l.um[0].slice(0, 7) < C.hoy.slice(0, 7) : AT === 'FORMACION' ? (l.fo || {})[fsel()] === 'P' : AT === 'ERRORES' ? l.er > 0 : !l[k()] || l[k()].slice(0, 7) < C.hoy.slice(0, 7));
+    $('aSel30').onclick = () => marcar(l => AT === 'MOTO' ? !!(l.um && l.um[2]) : AT === 'FORMACION' ? /^R/.test((l.fo || {})[fsel()] || '') : AT === 'ERRORES' ? l.er >= 3 : !l[k()] || diasEntre(l[k()], C.hoy) > 30);
+    $('aForm1').innerHTML = (C.formaciones || []).map(f => '<option value="' + esc(f.id) + '">' + esc(f.id + ' · ' + f.t) + (f.lim ? ' (límite ' + fb(f.lim) + ')' : '') + '</option>').join('') || '<option value="">No hay formaciones activas</option>';
+    $('aForm1').onchange = () => { SELEC.clear(); pintarLec(); prevAsig(); };
     $('aSelTodos').onclick = () => marcar(() => true); $('aSelNinguno').onclick = () => marcar(() => false);
     llenarOf();
   }
@@ -528,25 +899,36 @@
   }
   function formAsig(){
     $('aForm').classList.toggle('oculto', !AT);
-    $('aLec').classList.toggle('oculto', !(AT === 'ALCOHOL' || AT === 'CAMINATA')); $('aPun').classList.toggle('oculto', AT !== 'PUNTO');
+    $('aLec').classList.toggle('oculto', !PORLECTOR[AT]); $('wForm').classList.toggle('oculto', AT !== 'FORMACION');
+    const BT = { ALCOHOL: ['Sin una este mes', 'Más de 30 días sin una'], CAMINATA: ['Sin una este mes', 'Más de 30 días sin una'], MOTO: ['Sin revisión este mes', 'Con hallazgos pendientes'],
+                 FORMACION: ['No la han hecho', 'Reprobados'], ERRORES: ['Con errores reportados', '3 o más errores'] }[AT];
+    if (BT) { $('aSelSin').textContent = BT[0]; $('aSel30').textContent = BT[1]; }
+    $('aLecL').textContent = AT === 'FORMACION' ? 'Lectores que deben completarla *' : AT === 'ERRORES' ? 'Lectores a retroalimentar (errores reportados en los últimos 30 días) *' : AT === 'MOTO' ? 'Lectores a revisar *' : 'Lectores a evaluar *'; $('aPun').classList.toggle('oculto', AT !== 'PUNTO');
     $('aUno').classList.toggle('oculto', !(AT === 'VALIDACION' || AT === 'OTRA')); $('aMedidor').classList.toggle('oculto', AT !== 'VALIDACION'); $('aAp').classList.toggle('oculto', AT !== 'AUTOPRODUCTOR');
     $('aInsL').textContent = AT === 'OTRA' ? 'Descripción de la actividad *' : 'Instrucciones'; $('aCrear').classList.toggle('oculto', AT === 'AUTOPRODUCTOR');
     pintarLec(); prevAsig();
   }
-  const lecsOf = () => { const sup = new Set(C.supervisores.map(s => s.c)); return C.lectores.filter(l => l.o === $('aOf').value && !sup.has(l.c)); };
+  const lecsOf = () => { const sup = new Set(C.supervisores.map(s => s.c)); return C.lectores.filter(l => l.o === $('aOf').value && !sup.has(l.c) && (AT !== 'FORMACION' || ((l.fo || {})[$('aForm1').value] || 'A') !== 'A')); };
+  function etiquetaLec(l){
+    if (AT === 'MOTO') { if (!l.um) return ['venc', 'Sin revisión', '0'];
+      const d = diasEntre(l.um[0], C.hoy); return [l.um[2] ? 'venc' : d > 30 ? 'pend' : 'ok', 'Última hace ' + d + ' días · ' + (l.um[1] || '').toLowerCase() + (l.um[2] ? ' · ' + l.um[2] + ' hallazgo(s) pendiente(s)' : ''), (l.um[2] ? '0' : '1') + l.um[0]]; }
+    if (AT === 'FORMACION') { const e = (l.fo || {})[$('aForm1').value] || ''; return e === 'P' ? ['venc', 'No la ha hecho', '0'] : ['pend', 'Reprobada (' + e.slice(1) + '%)', '1']; }
+    if (AT === 'ERRORES') return [l.er >= 3 ? 'venc' : l.er ? 'pend' : 'ok', l.er + ' error' + (l.er === 1 ? '' : 'es') + ' reportado' + (l.er === 1 ? '' : 's'), String(1000 - l.er).padStart(4, '0')];
+    const k = AT === 'ALCOHOL' ? 'ua' : 'uc', d = l[k] ? diasEntre(l[k], C.hoy) : null;
+    return [d === null || d > 30 ? 'venc' : d > 15 ? 'pend' : 'ok', d === null ? 'Sin registro' : 'Última hace ' + d + ' día' + (d === 1 ? '' : 's'), l[k] || '0'];
+  }
   function pintarLec(){
-    if (!(AT === 'ALCOHOL' || AT === 'CAMINATA')) return;
-    const k = AT === 'ALCOHOL' ? 'ua' : 'uc', q = $('aBusca').value.toLowerCase();
-    const L = lecsOf().filter(l => !q || (l.n + ' ' + l.c).toLowerCase().includes(q)).sort((a, b) => (a[k] || '0').localeCompare(b[k] || '0') || a.n.localeCompare(b.n));
-    $('aLista').innerHTML = L.length ? L.map(l => { const d = l[k] ? diasEntre(l[k], C.hoy) : null;
-      return '<label><input type="checkbox" value="' + esc(l.c) + '"' + (SELEC.has(l.c) ? ' checked' : '') + '><span class="x">' + esc(l.n) + ' <small>· ' + esc(l.c) + '</small></span><span class="b ' + (d === null || d > 30 ? 'venc' : d > 15 ? 'pend' : 'ok') + '">' +
-        (d === null ? 'Sin registro' : 'Última hace ' + d + ' día' + (d === 1 ? '' : 's')) + '</span></label>'; }).join('') : '<p style="padding:14px;color:var(--t2)">Sin lectores activos en esta oficina</p>';
+    if (!PORLECTOR[AT]) return;
+    const q = $('aBusca').value.toLowerCase();
+    const L = lecsOf().filter(l => !q || (l.n + ' ' + l.c).toLowerCase().includes(q)).map(l => [l, etiquetaLec(l)]).sort((a, b) => a[1][2].localeCompare(b[1][2]) || a[0].n.localeCompare(b[0].n));
+    $('aLista').innerHTML = L.length ? L.map(([l, e]) => '<label><input type="checkbox" value="' + esc(l.c) + '"' + (SELEC.has(l.c) ? ' checked' : '') + '><span class="x">' + esc(l.n) + ' <small>· ' + esc(l.c) + '</small></span><span class="b ' + e[0] + '">' + esc(e[1]) + '</span></label>').join('')
+      : '<p style="padding:14px;color:var(--t2)">' + (AT === 'FORMACION' ? '🎉 Todos los lectores de esta oficina ya aprobaron esta formación' : 'Sin lectores activos en esta oficina') + '</p>';
     $('aLista').querySelectorAll('input').forEach(i => i.onchange = () => { if (i.checked) SELEC.add(i.value); else SELEC.delete(i.value); prevAsig(); });
   }
   function habiles(desde, hasta, dias){ const out = []; for (let f = desde; f <= hasta && out.length < 400; f = sumar(f, 1)) { const w = new Date(f + 'T12:00').getDay(); if (!dias || dias.includes(w)) out.push(f); } return out; }
   function armarLista(){
     const cs = $('aSup').value, o = $('aOf').value, L = [];
-    if (AT === 'ALCOHOL' || AT === 'CAMINATA') {
+    if (PORLECTOR[AT]) {
       const sel = [...SELEC], tol = +$('aTol').value;
       let fechas = [$('aFp').value];
       if ($('aModo').value === 'repartir') fechas = habiles($('aFp').value, $('aHasta').value, [1, 2, 3, 4, 5, 6]);
@@ -554,7 +936,12 @@
       // ordenar: primero quien más tiempo lleva sin una
       const k = AT === 'ALCOHOL' ? 'ua' : 'uc', LE = {}; C.lectores.forEach(l => LE[l.c] = l);
       sel.sort((a, b) => ((LE[a] || {})[k] || '0').localeCompare((LE[b] || {})[k] || '0'));
-      sel.forEach((c, i) => { const f = fechas[Math.floor(i * fechas.length / sel.length)]; L.push({ t: AT, cs, o, lc: c, fp: f, fl: sumar(f, tol) }); });
+      const fo = (C.formaciones || []).find(x => x.id === $('aForm1').value);
+      sel.forEach((c, i) => { const f = fechas[Math.floor(i * fechas.length / sel.length)], l = LE[c] || {}, x = { t: AT, cs, o, lc: c, fp: f, fl: sumar(f, tol) };
+        if (AT === 'FORMACION' && fo) { x.tv = fo.id; x.tema = fo.t; }
+        if (AT === 'ERRORES') x.tema = 'Retroalimentar al lector sobre ' + (l.er || 0) + ' error(es) de lectura reportados en los últimos 30 días';
+        if (AT === 'MOTO' && l.um && l.um[2]) x.tema = 'Tiene ' + l.um[2] + ' hallazgo(s) pendiente(s) de su revisión del ' + fb(l.um[0]);
+        L.push(x); });
     } else if (AT === 'PUNTO') {
       const dias = [...$('aDias').querySelectorAll('input:checked')].map(i => +i.value), tema = $('aTemaOtro').value.trim() || $('aTema').value, tol = +$('aPTol').value;
       habiles($('aPDesde').value, $('aPHasta').value, dias).forEach(f => L.push({ t: 'PUNTO', cs, o, fp: f, fl: sumar(f, tol), tema }));
@@ -570,7 +957,7 @@
     if (!AT || AT === 'AUTOPRODUCTOR') return;
     const L = armarLista(), s = C.supervisores.find(x => x.c === $('aSup').value) || {};
     const fechas = [...new Set(L.map(x => x.fp))].sort();
-    const PL = { ALCOHOL: ['prueba de alcohol', 'pruebas de alcohol'], CAMINATA: ['caminata de seguridad', 'caminatas de seguridad'], PUNTO: ['punto de encuentro', 'puntos de encuentro'], VALIDACION: ['validación en campo', 'validaciones en campo'], OTRA: ['actividad', 'actividades'] }[AT];
+    const PL = { MOTO: ['revisión de moto', 'revisiones de moto'], FORMACION: ['formación', 'formaciones'], ERRORES: ['retroalimentación de errores', 'retroalimentaciones de errores'], ALCOHOL: ['prueba de alcohol', 'pruebas de alcohol'], CAMINATA: ['caminata de seguridad', 'caminatas de seguridad'], PUNTO: ['punto de encuentro', 'puntos de encuentro'], VALIDACION: ['validación en campo', 'validaciones en campo'], OTRA: ['actividad', 'actividades'] }[AT];
     $('aPrev').innerHTML = L.length ? 'Se crearán <b>' + L.length + '</b> ' + PL[L.length > 1 ? 1 : 0] + ' para <b>' + esc(s.n || '') + '</b> en ' + esc($('aOf').value) +
       ' · ' + (fechas.length > 1 ? 'del ' + fb(fechas[0]) + ' al ' + fb(fechas[fechas.length - 1]) + ' (' + fechas.length + ' días, ~' + Math.ceil(L.length / fechas.length) + ' por día)' : 'el ' + fb(fechas[0])) : 'Completa los datos para ver cuántas actividades se crearán.';
     $('aCrear').disabled = !L.length;
@@ -578,7 +965,8 @@
   ['aMed', 'aIns', 'aTemaOtro'].forEach(i => $(i).oninput = prevAsig);
   $('aCrear').onclick = () => {
     const L = armarLista(); if (!L.length) return toast('No hay actividades para crear');
-    if ((AT === 'ALCOHOL' || AT === 'CAMINATA') && !SELEC.size) return toast('Elige al menos un lector');
+    if (PORLECTOR[AT] && !SELEC.size) return toast('Elige al menos un lector');
+    if (AT === 'FORMACION' && !$('aForm1').value) return toast('No hay formaciones activas');
     if (AT === 'VALIDACION' && !L[0].med && !L[0].nis) return toast('Escribe el medidor o el NIS');
     if (AT === 'OTRA' && !L[0].tema) return toast('Describe la actividad');
     $('aCrear').disabled = true; $('aCrear').textContent = '⏳ Creando…';
@@ -588,7 +976,7 @@
   function avisoCreadas(L){
     const s = C.supervisores.find(x => x.c === L[0].cs) || {};
     const LE = {}; C.lectores.forEach(l => LE[l.c] = l);
-    const txt = '*Nuevas actividades asignadas · ' + (s.n || '').split(' ')[0] + '*\n\n' + L.slice(0, 30).map(a => TIPO[a.t][0] + ' ' + (a.lc ? (LE[a.lc] || {}).n + ' (' + a.lc + ')' : a.t === 'PUNTO' ? a.o + ' · ' + (/^libre/i.test(a.tema) ? 'tema libre' : a.tema) : a.med ? 'Medidor ' + a.med : a.tema) +
+    const txt = '*Nuevas actividades asignadas · ' + (s.n || '').split(' ')[0] + '*\n\n' + L.slice(0, 30).map(a => TIPO[a.t][0] + ' ' + (a.lc ? (LE[a.lc] || {}).n + ' (' + a.lc + ')' + (a.t === 'FORMACION' ? ' · ' + a.tema : '') : a.t === 'PUNTO' ? a.o + ' · ' + (/^libre/i.test(a.tema) ? 'tema libre' : a.tema) : a.med ? 'Medidor ' + a.med : a.tema) +
       ' · ' + fb(a.fp).slice(0, 5) + (a.fl !== a.fp ? ' al ' + fb(a.fl).slice(0, 5) : '')).join('\n') + (L.length > 30 ? '\n… y ' + (L.length - 30) + ' más' : '') +
       '\n\nLas ves en la app *Validación en Campo*:\nhttps://comsegsa-lecturas.github.io/validacion/\n\n*' + C.coord.n + '*';
     $('mHoja').innerHTML = '<h3>✅ ' + L.length + ' actividades creadas</h3><div class="sub">Ya aparecen en la app del supervisor.</div>' +
@@ -617,7 +1005,7 @@
     $('eTipo').onchange = () => { const v = $('eTipo').value === 'VALIDACION';
       $('eAyuda').innerHTML = v ? 'Columnas: <b>OFICINA, ITINERARIO, NIS, MEDIDOR, FECHA, LATITUD (Y), LONGITUD (X)</b>. Opcionales: TIPO DE VALIDACION, SUPERVISOR (código), OBSERVACION, CLIENTE. Si no trae supervisor, se asigna al de la oficina.'
         : 'Columnas: <b>OFICINA, ITINERARIO, NIS, MEDIDOR, FECHA</b> (fecha prevista). Opcionales: SUPERVISOR (código), CLIENTE, OBSERVACION. También sirve la exportación de <b>Ingreso ZC ZO</b> (No. NIS, Id. Medidor, Oficina comercial, Itinerario de lectura, F_Previstas). Se marca cumplido cuando el NIS aparece Ingresado.';
-      $('wETv').classList.toggle('oculto', !v); if (EX) revisar(); };
+      $('wETv').classList.toggle('oculto', !v); $('xVal').classList.toggle('oculto', !v); $('xAp').classList.toggle('oculto', v); if (EX) revisar(); };
     $('eTipo').onchange();
     $('eFile').onchange = async () => {
       const f = $('eFile').files[0]; if (!f) return;

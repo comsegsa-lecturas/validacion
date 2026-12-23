@@ -204,8 +204,9 @@
     return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, args }) })
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; });
   }
-  const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], PUNTO: ['🤝', 'Punto de encuentro'],
-                 AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], OTRA: ['📌', 'Otra actividad'] };
+  const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], MOTO: ['🏍️', 'Revisión de moto'], FORMACION: ['🎓', 'Formación pendiente'], PUNTO: ['🤝', 'Punto de encuentro'],
+                 AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
+  const PORLECTOR = { ALCOHOL: 1, CAMINATA: 1, MOTO: 1, FORMACION: 1, ERRORES: 1 }, MANUAL = { OTRA: 1, ERRORES: 1 };
   const EST = { PENDIENTE: ['al', 'Pendiente', 'n'], VENCIDA: ['no', 'Vencida', 'r'], CUMPLIDA: ['si', 'Cumplida', 'v'], TARDE: ['al', 'Cumplida tarde', 'v'], OTRO: ['az', 'La hizo otra persona', 'a'] };
   const hecha = a => ['CUMPLIDA', 'TARDE', 'OTRO'].includes(a.est);
   let S = { cod: LS.get('vc_cod', ''), pin: LS.get('vc_pin', '') }, D = LS.get('vc_agenda', null), FT = 'todos', FE = 'pend', POS = null;
@@ -290,7 +291,7 @@
   }
   const sumar = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   function titulo(a){
-    if (a.t === 'ALCOHOL' || a.t === 'CAMINATA') return a.ln || ('Lector ' + a.lc);
+    if (PORLECTOR[a.t]) return a.ln || ('Lector ' + a.lc);
     if (a.t === 'PUNTO') return 'Punto de encuentro · ' + a.o;
     if (a.t === 'AUTOPRODUCTOR') return 'Autoproductor · NIS ' + (a.nis || '—');
     if (a.t === 'VALIDACION') return 'Medidor ' + (a.med || '—') + (a.nis ? ' · NIS ' + a.nis : '');
@@ -298,7 +299,7 @@
   }
   function item(a){
     const e = EST[a.est] || EST.PENDIENTE, d = aCuanto(a);
-    const sub = a.t === 'PUNTO' ? (a.tema ? esc(a.tema) : 'Tema libre') : a.t === 'OTRA' ? esc(a.o) : [TIPO[a.t][1], a.o, a.it ? 'Itin. ' + a.it : ''].filter(Boolean).map(esc).join(' · ');
+    const sub = a.t === 'PUNTO' ? (a.tema ? esc(a.tema) : 'Tema libre') : a.t === 'FORMACION' ? '🎓 ' + esc(a.tema) : a.t === 'OTRA' ? esc(a.o) : [TIPO[a.t][1], a.o, a.it ? 'Itin. ' + a.it : ''].filter(Boolean).map(esc).join(' · ');
     return '<div class="it" data-id="' + esc(a.id) + '"><div class="av ' + e[2] + '">' + TIPO[a.t][0] + '</div><div class="tx"><b>' + esc(titulo(a)) + '</b><small>' + sub + '</small><div class="bd">' +
       '<span class="b ' + e[0] + '">' + e[1] + (hecha(a) && a.ev ? ' ' + fb(a.ev.f).slice(0, 5) : '') + '</span>' +
       (!hecha(a) ? '<span class="b gr">' + (a.fp === a.fl ? fb(a.fp).slice(0, 5) : fb(a.fp).slice(0, 5) + ' al ' + fb(a.fl).slice(0, 5)) + '</span>' : '') +
@@ -319,14 +320,15 @@
     let h = '<h3>' + TIPO[a.t][0] + ' ' + esc(titulo(a)) + '</h3><div class="sub">' + esc(TIPO[a.t][1]) + ' · ' + esc(a.o) + '</div>';
     h += '<div class="sec"><p><span class="b ' + e[0] + '" style="font-size:13px">' + e[1] + '</span></p>' +
       fila('Programada', fb(a.fp)) + (a.fl !== a.fp ? fila('Fecha límite', fb(a.fl)) : '') +
-      (a.t === 'ALCOHOL' || a.t === 'CAMINATA' ? fila('Lector', a.ln + ' (' + a.lc + ')') : '') +
+      (PORLECTOR[a.t] ? fila('Lector', a.ln + ' (' + a.lc + ')') : '') + (a.t === 'FORMACION' ? fila('Formación', a.tema) : '') +
       (a.t === 'PUNTO' ? fila('Tema a tratar', a.tema && !/^libre/i.test(a.tema) ? a.tema : 'Libre, a tu elección') : '') +
       (a.t === 'VALIDACION' ? fila('Tipo de validación', a.tv) : '') +
       fila('Itinerario', a.it) + fila('NIS', a.nis) + fila('Medidor', a.med) + fila('Cliente', a.cli) +
-      (a.t === 'OTRA' || (a.t !== 'PUNTO' && a.tema) ? fila('Instrucciones', a.tema) : '') +
+      (a.t !== 'FORMACION' && (a.t === 'OTRA' || (a.t !== 'PUNTO' && a.tema)) ? fila('Instrucciones', a.tema) : '') +
       (d != null ? fila('Distancia desde tu ubicación', distTxt(d)) : '') + fila('Asignada por', a.cp) + '</div>';
     if (a.ev) h += '<div class="sec" style="border-color:' + (a.ev.alerta ? '#F5B5B5;background:#FFF7F7' : '#BFE6CD;background:#F4FBF6') + '"><h4>✅ Registro encontrado</h4>' +
       fila('Fecha', fb(a.ev.f) + (a.ev.h ? ' ' + a.ev.h : '')) + fila('Realizado por', a.ev.por) + fila('Detalle', a.ev.det) +
+      (a.ev.hal && a.ev.hal.length && a.ev.alerta ? '<p style="font-size:13px;color:#B00000"><b>Hallazgos:</b><br>' + a.ev.hal.map(esc).join('<br>') + '</p><p style="font-size:12.5px;color:var(--t2)">Registra la corrección de cada hallazgo en la app de Supervisores → Revisión de motos.</p>' : '') +
       (a.est === 'OTRO' ? '<p style="color:var(--azul2);font-weight:700">La realizó otra persona: ya no tienes que hacerla.</p>' : '') + '</div>';
     else if (a.info) h += '<div class="sec"><p>' + esc(a.info) + '</p></div>';
     // Acciones según el tipo
@@ -338,12 +340,18 @@
         h += '<p style="font-size:13px;color:var(--t2)">Llénala en el Jotform como siempre, con el código <b>' + esc(a.lc) + '</b>. Aquí se marca cumplida sola cuando llega el registro.</p>';
         h += '<div class="acc"><a class="btn" target="_blank" rel="noopener" href="' + esc(a.t === 'ALCOHOL' ? D.enlaces.alc : D.enlaces.cam) + '">📝 Abrir Jotform</a>' +
           (a.lt ? '<a class="btn verde" target="_blank" rel="noopener" href="https://wa.me/' + (a.lt.length === 8 ? '502' + a.lt : a.lt) + '">💬 WhatsApp al lector</a>' : '<span></span>') + '</div>';
+      } else if (a.t === 'MOTO') {
+        h += '<p style="font-size:13px;color:var(--t2)">Regístrala en la app de Supervisores (pestaña Revisión de motos) con el código del lector <b>' + esc(a.lc) + '</b>. Aquí se marca cumplida sola.</p><a class="btn ancho" target="_blank" rel="noopener" href="' + esc(D.enlaces.sup) + '">🏍️ Abrir app de Supervisores</a>' +
+          (a.lt ? '<a class="btn ancho verde" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/' + (a.lt.length === 8 ? '502' + a.lt : a.lt) + '?text=' + encodeURIComponent('Hola ' + (a.ln || '').split(' ')[0] + ', te visitaré para la revisión de tu moto y EPP (llantas, neblineras, casco y chaleco). Tenlos listos, por favor.') + '">💬 Avisar al lector</a>' : '');
+      } else if (a.t === 'FORMACION') {
+        h += '<p style="font-size:13px;color:var(--t2)">El lector debe completar y <b>aprobar</b> la formación en el Portal del Lector. Se marca cumplida sola cuando la apruebe.</p>' + (a.info ? '<p style="font-size:13px;color:#8A4B00"><b>' + esc(a.info) + '</b></p>' : '') +
+          (a.lt ? '<a class="btn ancho verde" target="_blank" rel="noopener" href="https://wa.me/' + (a.lt.length === 8 ? '502' + a.lt : a.lt) + '?text=' + encodeURIComponent('Hola ' + (a.ln || '').split(' ')[0] + ', tienes pendiente la formación *' + a.tema + '*. Complétala en el Portal del Lector:\nhttps://comsegsa-lecturas.github.io/lectores/\n\nRecuerda que debes aprobarla con 85% o más.') + '">💬 Recordarle por WhatsApp</a>' : '');
       } else if (a.t === 'PUNTO') {
         h += '<p style="font-size:13px;color:var(--t2)">Regístralo en la app de Supervisores (pestaña Puntos de encuentro) con la oficina <b>' + esc(a.o) + '</b>. Aquí se marca cumplido solo.</p><a class="btn ancho" target="_blank" rel="noopener" href="' + esc(D.enlaces.sup) + '">🤝 Abrir app de Supervisores</a>';
       } else if (a.t === 'AUTOPRODUCTOR') {
         h += '<p style="font-size:13px;color:var(--t2)">Se marca cumplido cuando el NIS aparece como <b>Ingresado</b> en el seguimiento de autoproductores.</p>';
-      } else if (a.t === 'OTRA') {
-        h += '<label class="lb">Comentario de lo realizado *</label><textarea id="dCom" maxlength="800"></textarea><label class="lb">Foto de evidencia (opcional)</label><input type="file" id="dFoto" accept="image/*" capture="environment">' +
+      } else if (MANUAL[a.t]) {
+        h += (a.t === 'ERRORES' ? '<p style="font-size:13px;color:var(--t2)">Reúnete con el lector, revisen juntos sus errores de lectura y cómo evitarlos. Luego márcala como realizada con un comentario y, de preferencia, una foto.</p>' : '') + '<label class="lb">' + (a.t === 'ERRORES' ? 'Qué se habló con el lector *' : 'Comentario de lo realizado *') + '</label><textarea id="dCom" maxlength="800"></textarea><label class="lb">Foto de evidencia (opcional)</label><input type="file" id="dFoto" accept="image/*" capture="environment">' +
           '<button class="btn ancho verde" type="button" id="dCerrarAct" style="margin-top:10px">✅ Marcar como realizada</button>';
       }
     }
