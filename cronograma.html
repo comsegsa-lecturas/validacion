@@ -156,7 +156,7 @@
         <button type="button" data-t="FORMACION"><span>🎓</span>Formaciones<small>Lectores pendientes o reprobados</small></button>
         <button type="button" data-t="ERRORES"><span>📝</span>Errores de lectura<small>Retroalimentar a lectores con errores</small></button>
         <button type="button" data-t="PUNTO"><span>🤝</span>Puntos de encuentro<small>Oficina, fechas y tema</small></button>
-        <button type="button" data-t="VALIDACION"><span>📍</span>Validación de un medidor<small>Uno por uno (varios: Cargar Excel)</small></button>
+        <button type="button" data-t="VALIDACION"><span>⚡</span>Validación de un medidor<small>Uno por uno (varios: Cargar Excel)</small></button>
         <button type="button" data-t="OTRA"><span>📌</span>Otra actividad<small>Instrucción libre con evidencia</small></button>
         <button type="button" data-t="AUTOPRODUCTOR"><span>☀️</span>Autoproductores<small>Se cargan con Excel</small></button>
       </div></div>
@@ -204,7 +204,7 @@
     <!-- CARGAR EXCEL -->
     <section id="vExc" class="oculto">
       <div class="card"><h2>Carga masiva desde Excel</h2>
-        <div class="g3"><div><label class="lb">¿Qué vas a cargar?</label><select id="eTipo"><option value="VALIDACION">📍 Validaciones en campo (medidores)</option><option value="AUTOPRODUCTOR">☀️ Ingreso de autoproductores</option></select></div>
+        <div class="g3"><div><label class="lb">¿Qué vas a cargar?</label><select id="eTipo"><option value="VALIDACION">⚡ Validaciones en campo (medidores)</option><option value="AUTOPRODUCTOR">☀️ Ingreso de autoproductores</option></select></div>
           <div style="align-self:end"><label class="btn" style="width:100%;display:block">📂 Elegir archivo Excel<input type="file" id="eFile" accept=".xlsx,.xls,.csv" class="oculto"></label></div></div>
         <div class="plants"><span>Plantilla para llenar:</span>
           <a class="xls" id="xVal" href="Plantilla_Validaciones_en_Campo.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Validación en Campo</b></a>
@@ -274,7 +274,7 @@
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; });
   }
   const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], MOTO: ['🏍️', 'Revisión de moto'], FORMACION: ['🎓', 'Formación pendiente'], PUNTO: ['🤝', 'Punto de encuentro'],
-    AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
+    AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['⚡', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
   const PORLECTOR = { ALCOHOL: 1, CAMINATA: 1, MOTO: 1, FORMACION: 1, ERRORES: 1 };
   const EST = { CUMPLIDA: ['ok', 'Cumplida', 'var(--c-ok)'], TARDE: ['tarde', 'Cumplida tarde', 'var(--c-tarde)'], OTRO: ['otro', 'Hecha por otra persona', 'var(--c-otro)'],
                 PENDIENTE: ['pend', 'Pendiente', 'var(--c-pend)'], VENCIDA: ['venc', 'Vencida', 'var(--c-venc)'], CANCELADA: ['canc', 'Cancelada', '#A0A8BA'] };
@@ -390,7 +390,7 @@
   const ESCALA = [[90, 'Excelente', '#0B6B3D', '#D8F2E1', [30, 158, 85]], [80, 'Muy bueno', '#1757ac', '#E1ECFC', [37, 125, 224]], [70, 'Bueno', '#5A6B00', '#EEF5C8', [130, 160, 0]],
                   [60, 'Regular', '#8A4B00', '#FFF1DC', [217, 122, 0]], [0, 'Deficiente', '#B00000', '#FFE5E5', [220, 60, 61]]];
   const califDe = n => n == null ? null : ESCALA.find(e => n >= e[0]);
-  const COMP = [['ALCOHOL', '🧪', 'Alcohol'], ['CAMINATA', '🚶', 'Caminatas'], ['MOTO', '🏍️', 'Motos'], ['FORMACION', '🎓', 'Formaciones'], ['PUNTO', '🤝', 'Puntos'], ['VALIDACION', '📍', 'Validaciones'],
+  const COMP = [['ALCOHOL', '🧪', 'Alcohol'], ['CAMINATA', '🚶', 'Caminatas'], ['MOTO', '🏍️', 'Motos'], ['FORMACION', '🎓', 'Formaciones'], ['PUNTO', '🤝', 'Puntos'], ['VALIDACION', '⚡', 'Validaciones'],
                 ['AUTOPRODUCTOR', '☀️', 'Autoprod.'], ['ERRORES', '📝', 'Errores'], ['OTRA', '📌', 'Otras'], ['CHECK', '🏍', 'Check List'], ['ASST', '🦺', 'ASST'], ['CONSTANCIA', '📆', 'Constancia']];
   function cargarEva(){
     const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));

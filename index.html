@@ -98,7 +98,7 @@
   <div id="instalar"><img src="icon-192.png" alt=""><div id="instTxt"><b>Instala la app</b><br>Tendrás tu agenda y el mapa en la pantalla de inicio, también sin señal.</div><button type="button" id="btnInstalar">Instalar</button></div>
   <!-- ACCESO -->
   <div id="login" class="card">
-    <div style="font-size:44px">📋</div>
+    <div style="font-size:44px">⚡</div>
     <h2>Mi agenda de supervisión</h2>
     <p style="color:var(--t2);font-size:14px;margin:4px 0 12px">Ingresa tu número de trabajador y el PIN que te dio tu coordinador.</p>
     <input id="lCod" inputmode="numeric" placeholder="No. de trabajador" autocomplete="off">
@@ -205,7 +205,7 @@
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; });
   }
   const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], MOTO: ['🏍️', 'Revisión de moto'], FORMACION: ['🎓', 'Formación pendiente'], PUNTO: ['🤝', 'Punto de encuentro'],
-                 AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
+                 AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['⚡', 'Validación en campo'], ERRORES: ['📝', 'Errores de lectura'], OTRA: ['📌', 'Otra actividad'] };
   const PORLECTOR = { ALCOHOL: 1, CAMINATA: 1, MOTO: 1, FORMACION: 1, ERRORES: 1 }, MANUAL = { OTRA: 1, ERRORES: 1 };
   const EST = { PENDIENTE: ['al', 'Pendiente', 'n'], VENCIDA: ['no', 'Vencida', 'r'], CUMPLIDA: ['si', 'Cumplida', 'v'], TARDE: ['al', 'Cumplida tarde', 'v'], OTRO: ['az', 'La hizo otra persona', 'a'] };
   const hecha = a => ['CUMPLIDA', 'TARDE', 'OTRO'].includes(a.est);
@@ -424,7 +424,7 @@
     $('fLecC').value = ''; $('fLecS').value = ''; $('fCom').value = ''; $('fDif').textContent = '';
     ['fIt', 'fNis', 'fMed'].forEach(i => $(i).readOnly = !!a && !!$(i).value);
     document.querySelectorAll('.foto').forEach(f => { f.classList.remove('ok'); const im = f.querySelector('img'); if (im) im.remove(); });
-    $('valCab').innerHTML = a ? '<b style="font-size:16px;color:var(--azul)">📍 Medidor ' + esc(a.med || '—') + '</b><div class="sub" style="margin:2px 0 0">' + esc([a.nis ? 'NIS ' + a.nis : '', a.o, a.it ? 'Itin. ' + a.it : '', a.cli].filter(Boolean).join(' · ')) + '</div>' +
+    $('valCab').innerHTML = a ? '<b style="font-size:16px;color:var(--azul)">⚡ Medidor ' + esc(a.med || '—') + '</b><div class="sub" style="margin:2px 0 0">' + esc([a.nis ? 'NIS ' + a.nis : '', a.o, a.it ? 'Itin. ' + a.it : '', a.cli].filter(Boolean).join(' · ')) + '</div>' +
       (a.tema ? '<p style="margin:8px 0 0;font-size:13.5px"><b>Instrucciones:</b> ' + esc(a.tema) + '</p>' : '') + (a.lat ? '<a class="btn verde ancho" style="margin-top:10px" target="_blank" rel="noopener" href="' + comoLlegar(a) + '">🧭 Cómo llegar</a>' : '')
       : '<b style="font-size:16px;color:var(--azul)">➕ Validación libre</b><div class="sub" style="margin:2px 0 0">Para un medidor que no está en tu agenda.</div>';
     verVista('vVal'); pintarGpsForm();
