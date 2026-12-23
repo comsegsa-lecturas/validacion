@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#001F6E">
+<link rel="icon" href="icon-192.png">
+<title>Cronograma de Supervisores · COMSEGSA</title>
+<style>
+  :root{--azul:#001F6E;--azul2:#0B2F8F;--rojo:#E60000;--gris:#F2F4F8;--borde:#D5DBE7;--texto:#1A2238;--verde:#1E9E55;--t2:#6A7490;--nar:#D97A00;
+        --c-ok:#1E9E55;--c-tarde:#7CC59A;--c-otro:#257de0;--c-pend:#F2A600;--c-venc:#DC3C3D}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--gris);color:var(--texto)}
+  header{background:var(--azul);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;border-bottom:4px solid var(--rojo);position:sticky;top:0;z-index:6}
+  header img{width:44px;height:44px;border-radius:8px;background:#fff;padding:3px}
+  header h1{font-size:17px;margin:0;line-height:1.2;flex:1}
+  header small{display:block;font-weight:400;opacity:.85;font-size:12.5px}
+  header button{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+  main{max-width:1240px;margin:0 auto;padding:14px 16px 50px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{font-size:14px;color:var(--azul);text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
+  input,select,textarea{font-size:14.5px;padding:9px 10px;border:1.5px solid var(--borde);border-radius:9px;background:#fff;color:var(--texto);font-family:inherit;width:100%}
+  textarea{min-height:64px;resize:vertical}
+  label.lb{display:block;font-size:11.5px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px}
+  .btn{border:0;border-radius:9px;padding:10px 14px;font-size:14px;font-weight:800;font-family:inherit;background:var(--azul);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  .btn.sec{background:#EEF3FF;color:var(--azul2)}.btn.verde{background:#1FA855}.btn.rojo{background:var(--rojo)}.btn.peq{padding:6px 9px;font-size:12.5px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .filtros{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:0;background:#fff;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:800;color:var(--t2);box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
+  .tabs button.on{background:var(--azul);color:#fff}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+  .kpi{background:#fff;border-radius:12px;padding:12px 8px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;border:2px solid transparent}
+  .kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:11.5px;color:var(--t2);font-weight:700}
+  .kpi.sel{border-color:var(--azul2)}
+  table.t{width:100%;border-collapse:collapse;font-size:13px}
+  table.t th{background:var(--azul);color:#fff;text-align:left;padding:8px 7px;font-weight:700;white-space:nowrap;position:sticky;top:0}
+  table.t td{padding:7px;border-bottom:1px solid #E6EAF2;vertical-align:top}
+  table.t tr:nth-child(even) td{background:#F9FAFC}
+  table.t tr.clic{cursor:pointer}table.t tr.clic:hover td{background:#EEF3FF}
+  .tw{overflow:auto;max-height:68vh;border-radius:10px;border:1px solid #E6EAF2}
+  .apil{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#E3E7EF;min-width:120px;gap:2px}
+  .apil i{display:block;height:100%}
+  .ley{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin:0 0 10px}.ley i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .b{font-size:12px;font-weight:700;border-radius:6px;padding:3px 7px;white-space:nowrap;display:inline-block}
+  .b.ok{background:#E6F5EC;color:#0B6B3D}.b.tarde{background:#EEF7F1;color:#2F7A4E}.b.otro{background:#E8F0FD;color:#1757ac}.b.pend{background:#FFF1DC;color:#8A4B00}.b.venc{background:#FFE5E5;color:#B00000}.b.canc{background:#EEF1F6;color:var(--t2)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .ch{font-size:12px;font-weight:800;color:var(--t2);text-align:center}
+  .cal .cd{background:#fff;border:1px solid #E3E7EF;border-radius:10px;min-height:86px;padding:6px;cursor:pointer;font-size:12px}
+  .cal .cd:hover{border-color:var(--azul2)}.cal .cd.vac{background:transparent;border:0;cursor:default}.cal .cd.hoy{border:2px solid var(--azul2)}
+  .cal .cd b{font-size:13px}.cal .cd .n{display:block;margin-top:3px;font-weight:700}
+  .tiposel{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+  .tiposel button{border:2px solid var(--borde);background:#fff;border-radius:12px;padding:14px 10px;font:inherit;font-weight:800;font-size:14px;color:var(--texto);cursor:pointer;text-align:left}
+  .tiposel button span{display:block;font-size:24px}.tiposel button small{display:block;font-weight:600;color:var(--t2);font-size:12px;margin-top:3px}
+  .tiposel button.on{border-color:var(--azul2);background:#EEF3FF}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .lecs{max-height:420px;overflow:auto;border:1px solid #E6EAF2;border-radius:10px}
+  .lecs label{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #EEF1F6;cursor:pointer;font-size:13.5px}
+  .lecs label input{width:18px;height:18px;flex:none}.lecs label .x{flex:1}.lecs label small{color:var(--t2)}
+  .dias{display:flex;gap:6px;flex-wrap:wrap}.dias label{display:flex;align-items:center;gap:5px;border:1.5px solid var(--borde);border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer}
+  .dias label input{width:auto}
+  .prev{background:#EEF3FF;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px;color:var(--azul2);font-weight:700}
+  .aviso{border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:8px;cursor:pointer}
+  .aviso.r{background:#FFE5E5;color:#B00000}.aviso.n{background:#FFF1DC;color:#8A4B00}.aviso.a{background:#E8F0FD;color:#1757ac}
+  #modal{display:none;position:fixed;inset:0;background:rgba(0,10,40,.45);z-index:20;align-items:center;justify-content:center;padding:16px}
+  #modal .hoja{background:#fff;width:100%;max-width:860px;border-radius:16px;padding:18px;max-height:90vh;overflow:auto}
+  #modal h3{margin:0 0 4px;color:var(--azul)}
+  .sub{color:var(--t2);font-size:13px;margin-bottom:10px}
+  .fotosM{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.fotosM img{width:100%;border-radius:10px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90%}
+  .cargando{opacity:.5;pointer-events:none}
+  #login{max-width:380px;margin:50px auto;text-align:center}#login input{text-align:center;font-size:24px;letter-spacing:.3em;margin:14px 0}
+  .plants{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:12.5px;color:var(--t2);font-weight:700}
+  .xls{display:inline-flex;align-items:center;border:1.5px solid #1D6F42;background:#EAF5EE;color:#1D6F42;border-radius:9px;padding:7px 12px;text-decoration:none;font-size:13.5px}
+  .xls:hover{background:#D7EEDF}
+  .nb{display:inline-block;background:var(--rojo);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;margin-left:4px}
+  .sol{border:1px solid #E6EAF2;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .sol h4{margin:0 0 4px;font-size:15px;color:var(--azul)}.sol .cam{background:#FFF7E6;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:700;color:#8A4B00;font-size:13.5px}
+  .oculto{display:none!important}
+  @media(max-width:900px){.filtros{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(3,1fr)}.g3,.g4{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.g2,.g3,.g4{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <img src="data:image/png;base64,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" alt="COMSEGSA">
+  <h1>Cronograma de Supervisores<small id="hSub">Seguimiento de actividades asignadas</small><small>COMSEGSA Lecturas</small></h1>
+  <button type="button" id="salir" class="oculto">Salir</button>
+</header>
+<main>
+  <div id="login" class="card">
+    <div style="font-size:42px">🗓️</div>
+    <h2 style="font-size:17px;text-transform:none">Ingreso de coordinadores</h2>
+    <p style="color:var(--t2);font-size:14px">Escribe tu PIN de coordinador.</p>
+    <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <button class="btn" id="entrar" type="button" style="width:100%;padding:14px">Entrar</button>
+    <p id="pErr" style="color:#B00000;font-weight:700;min-height:18px"></p>
+  </div>
+
+  <div id="app" class="oculto">
+    <div class="card">
+      <div class="filtros">
+        <div><label class="lb" for="fMes">Mes</label><input type="month" id="fMes"></div>
+        <div id="wReg"><label class="lb" for="fReg">Región</label><select id="fReg"></select></div>
+        <div><label class="lb" for="fSup">Supervisor</label><select id="fSup"></select></div>
+        <div><label class="lb" for="fTipo">Actividad</label><select id="fTipo"></select></div>
+        <div><label class="lb" for="fEst">Estado</label><select id="fEst"></select></div>
+        <div><button class="btn" id="btnAct" type="button" style="width:100%">🔄 Actualizar</button></div>
+      </div>
+      <div id="info" style="font-size:12px;color:var(--t2);margin-top:8px"></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button type="button" data-v="res" class="on">📊 Resumen</button><button type="button" data-v="cal">📅 Calendario</button>
+      <button type="button" data-v="asi">➕ Asignar</button><button type="button" data-v="exc">📤 Cargar Excel</button><button type="button" data-v="det">📋 Detalle</button><button type="button" data-v="aut" id="tAut">🔔 Autorizaciones <span class="nb oculto" id="nbAut"></span></button>
+    </div>
+
+    <!-- RESUMEN -->
+    <section id="vRes">
+      <div class="kpis">
+        <div class="kpi" data-e=""><b id="kTot" style="color:var(--azul2)">–</b><span>Asignadas</span></div>
+        <div class="kpi" data-e="HECHAS"><b id="kOk" style="color:var(--verde)">–</b><span>Cumplidas</span></div>
+        <div class="kpi" data-e="PENDIENTE"><b id="kPend" style="color:#B37A00">–</b><span>Pendientes</span></div>
+        <div class="kpi" data-e="VENCIDA"><b id="kVenc" style="color:var(--rojo)">–</b><span>Vencidas</span></div>
+        <div class="kpi" data-e="OTRO"><b id="kOtro" style="color:#1757ac">–</b><span>Hechas por otra persona</span></div>
+        <div class="kpi" data-e=""><b id="kPct">–</b><span>Cumplimiento</span></div>
+      </div>
+      <div id="avisos"></div>
+      <div class="card"><h2>Cumplimiento por supervisor</h2>
+        <div class="ley"><span><i style="background:var(--c-ok)"></i>Cumplida</span><span><i style="background:var(--c-tarde)"></i>Cumplida tarde</span><span><i style="background:var(--c-otro)"></i>Hecha por otra persona</span><span><i style="background:var(--c-pend)"></i>Pendiente</span><span><i style="background:var(--c-venc)"></i>Vencida</span></div>
+        <div class="tw" style="max-height:none"><table class="t" id="tSup"></table></div></div>
+      <div class="card"><h2>Por tipo de actividad</h2><div class="tw" style="max-height:none"><table class="t" id="tTipo"></table></div></div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section id="vCal" class="oculto"><div class="card"><h2 id="calTit">Calendario</h2><div id="cal"></div>
+      <p style="font-size:12px;color:var(--t2);margin:8px 0 0">Cada día muestra las actividades programadas. Toca un día para ver el detalle.</p></div></section>
+
+    <!-- ASIGNAR -->
+    <section id="vAsi" class="oculto">
+      <div class="card"><h2>1. ¿Qué actividad vas a asignar?</h2><div class="tiposel" id="aTipo">
+        <button type="button" data-t="ALCOHOL"><span>🧪</span>Pruebas de alcohol<small>Por lector, se cruza con el Jotform</small></button>
+        <button type="button" data-t="CAMINATA"><span>🚶</span>Caminatas de seguridad<small>Por lector, se cruza con el Jotform</small></button>
+        <button type="button" data-t="PUNTO"><span>🤝</span>Puntos de encuentro<small>Oficina, fechas y tema</small></button>
+        <button type="button" data-t="VALIDACION"><span>📍</span>Validación de un medidor<small>Uno por uno (varios: Cargar Excel)</small></button>
+        <button type="button" data-t="OTRA"><span>📌</span>Otra actividad<small>Instrucción libre con evidencia</small></button>
+        <button type="button" data-t="AUTOPRODUCTOR"><span>☀️</span>Autoproductores<small>Se cargan con Excel</small></button>
+      </div></div>
+      <div class="card oculto" id="aForm">
+        <h2>2. Detalle</h2>
+        <div class="g3"><div><label class="lb">Supervisor *</label><select id="aSup"></select></div><div><label class="lb">Oficina *</label><select id="aOf"></select></div><div id="aSupInfo" style="font-size:12.5px;color:var(--t2);align-self:end;padding-bottom:10px"></div></div>
+        <!-- Alcohol / caminata -->
+        <div id="aLec" class="oculto">
+          <label class="lb">Lectores a evaluar *</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <button class="btn sec peq" type="button" id="aSelSin">Sin una este mes</button><button class="btn sec peq" type="button" id="aSel30">Más de 30 días sin una</button>
+            <button class="btn sec peq" type="button" id="aSelTodos">Todos</button><button class="btn sec peq" type="button" id="aSelNinguno">Ninguno</button>
+            <input id="aBusca" placeholder="🔎 Buscar lector" style="max-width:220px;padding:6px 9px">
+          </div>
+          <div class="lecs" id="aLista"></div>
+          <div class="g4" style="margin-top:6px">
+            <div><label class="lb">Cómo programar</label><select id="aModo"><option value="misma">Todos en la misma fecha</option><option value="repartir">Repartir entre dos fechas</option></select></div>
+            <div><label class="lb" id="aFpL">Fecha</label><input type="date" id="aFp"></div>
+            <div id="wHasta" class="oculto"><label class="lb">Hasta</label><input type="date" id="aHasta"></div>
+            <div><label class="lb">Días de tolerancia</label><select id="aTol"><option value="0">El mismo día</option><option value="1">1 día</option><option value="2" selected>2 días</option><option value="3">3 días</option><option value="5">5 días</option><option value="7">1 semana</option></select></div>
+          </div>
+        </div>
+        <!-- Punto de encuentro -->
+        <div id="aPun" class="oculto">
+          <div class="g2"><div><label class="lb">Tema</label><select id="aTema"></select></div><div><label class="lb">Otro tema (opcional)</label><input id="aTemaOtro" placeholder="Escribe un tema específico"></div></div>
+          <div class="g3"><div><label class="lb">Desde</label><input type="date" id="aPDesde"></div><div><label class="lb">Hasta</label><input type="date" id="aPHasta"></div>
+            <div><label class="lb">Tolerancia</label><select id="aPTol"><option value="0">El mismo día</option><option value="1" selected>1 día</option><option value="2">2 días</option></select></div></div>
+          <label class="lb">Días de la semana</label><div class="dias" id="aDias"></div>
+        </div>
+        <!-- Validación / otra -->
+        <div id="aUno" class="oculto">
+          <div class="g4" id="aMedidor"><div><label class="lb">No. medidor *</label><input id="aMed"></div><div><label class="lb">No. NIS</label><input id="aNis"></div><div><label class="lb">Itinerario</label><input id="aIt"></div><div><label class="lb">Tipo de validación</label><select id="aTv"></select></div>
+            <div><label class="lb">Latitud (Y)</label><input id="aLat" placeholder="14.6612"></div><div><label class="lb">Longitud (X)</label><input id="aLng" placeholder="-90.8197"></div><div><label class="lb">Cliente</label><input id="aCli"></div></div>
+          <div class="g3"><div><label class="lb">Fecha programada *</label><input type="date" id="aUFp"></div><div><label class="lb">Fecha límite</label><input type="date" id="aUFl"></div></div>
+          <label class="lb" id="aInsL">Instrucciones</label><textarea id="aIns" maxlength="500" placeholder="Qué debe revisar o hacer el supervisor"></textarea>
+        </div>
+        <div id="aAp" class="oculto"><p>Los autoproductores se asignan cargando un Excel con NIS, medidor, oficina e itinerario. <button class="btn sec peq" type="button" id="aIrExc">📤 Ir a Cargar Excel</button>
+          <a class="xls" href="Plantilla_Autoproductores.xlsx" download style="margin-left:6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Autoproductores</b></a></p></div>
+        <div class="prev" id="aPrev"></div>
+        <button class="btn verde" type="button" id="aCrear" style="margin-top:12px;padding:13px 18px">✅ Crear actividades</button>
+      </div>
+    </section>
+
+    <!-- CARGAR EXCEL -->
+    <section id="vExc" class="oculto">
+      <div class="card"><h2>Carga masiva desde Excel</h2>
+        <div class="g3"><div><label class="lb">¿Qué vas a cargar?</label><select id="eTipo"><option value="VALIDACION">📍 Validaciones en campo (medidores)</option><option value="AUTOPRODUCTOR">☀️ Ingreso de autoproductores</option></select></div>
+          <div style="align-self:end"><label class="btn" style="width:100%;display:block">📂 Elegir archivo Excel<input type="file" id="eFile" accept=".xlsx,.xls,.csv" class="oculto"></label></div></div>
+        <div class="plants"><span>Plantillas para llenar:</span>
+          <a class="xls" href="Plantilla_Validaciones_en_Campo.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Validación en Campo</b></a>
+          <a class="xls" href="Plantilla_Autoproductores.xlsx" download><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-6px;margin-right:6px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#1D6F42"/><path d="M7.2 7.5h2.3l2.5 3.6 2.5-3.6h2.3l-3.6 4.5 3.7 4.5h-2.3L12 12.9l-2.6 3.6H7.1l3.7-4.5z" fill="#fff"/></svg><b>Plantilla Autoproductores</b></a></div>
+        <p id="eAyuda" style="font-size:12.5px;color:var(--t2);margin:10px 0 0"></p>
+      </div>
+      <div class="card oculto" id="eRev">
+        <h2 id="eTit">Revisión</h2>
+        <div class="g4"><div id="wETv"><label class="lb">Tipo de validación (si no viene en el archivo)</label><select id="eTv"></select></div>
+          <div><label class="lb">Fecha programada (si no viene)</label><input type="date" id="eFp"></div>
+          <div><label class="lb">Días para cumplir</label><select id="eTol"><option value="0">El mismo día</option><option value="1">1 día</option><option value="2" selected>2 días</option><option value="3">3 días</option><option value="5">5 días</option><option value="7">1 semana</option></select></div>
+          <div><label class="lb">Nombre de la carga (lote)</label><input id="eLote"></div></div>
+        <label class="lb">Instrucciones para todos (opcional)</label><input id="eIns" maxlength="500">
+        <label class="lb">Supervisor por oficina</label><div id="eSupOf" class="g4"></div>
+        <div class="prev" id="ePrev"></div>
+        <div class="tw" style="margin-top:10px;max-height:46vh"><table class="t" id="eTabla"></table></div>
+        <button class="btn verde" type="button" id="eCrear" style="margin-top:12px;padding:13px 18px">✅ Crear asignaciones</button>
+      </div>
+    </section>
+
+    <!-- AUTORIZACIONES -->
+    <section id="vAut" class="oculto">
+      <div class="card"><h2 id="autTit">Cambios por autorizar</h2><p id="autAyuda" style="font-size:13px;color:var(--t2);margin:0 0 10px"></p><div id="autLista"></div></div>
+    </section>
+
+    <!-- DETALLE -->
+    <section id="vDet" class="oculto">
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <input id="dBusca" placeholder="🔎 Buscar lector, medidor, NIS, tema, oficina…" style="flex:1;min-width:220px">
+          <button class="btn sec" type="button" id="dExcel">⬇️ Exportar a Excel</button>
+        </div>
+        <div id="dWrap"></div>
+        <div id="dInfo" style="font-size:12px;color:var(--t2);margin-top:6px"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<div id="modal"><div class="hoja" id="mHoja"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyzdqvTFZUJGy0C3iYMPdD-kJsAJ-MOpllQULZ1Jw8tn8qzzb-FoceM83gj5UFzceLC/exec';
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fb = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '';
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const sumar = (f, n) => { const d = new Date(f + 'T12:00'); d.setDate(d.getDate() + n); return iso(d); };
+  const diasEntre = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+  function toast(t, ms){ const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms || 3200); }
+  function api(accion, args){
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, args }) })
+      .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error || 'Error'); return r.data; });
+  }
+  const TIPO = { ALCOHOL: ['🧪', 'Prueba de alcohol'], CAMINATA: ['🚶', 'Caminata de seguridad'], PUNTO: ['🤝', 'Punto de encuentro'], AUTOPRODUCTOR: ['☀️', 'Autoproductor'], VALIDACION: ['📍', 'Validación en campo'], OTRA: ['📌', 'Otra actividad'] };
+  const EST = { CUMPLIDA: ['ok', 'Cumplida', 'var(--c-ok)'], TARDE: ['tarde', 'Cumplida tarde', 'var(--c-tarde)'], OTRO: ['otro', 'Hecha por otra persona', 'var(--c-otro)'],
+                PENDIENTE: ['pend', 'Pendiente', 'var(--c-pend)'], VENCIDA: ['venc', 'Vencida', 'var(--c-venc)'], CANCELADA: ['canc', 'Cancelada', '#A0A8BA'] };
+  const ORDEN_EST = ['CUMPLIDA', 'TARDE', 'OTRO', 'PENDIENTE', 'VENCIDA'];
+  const hecha = a => ['CUMPLIDA', 'TARDE', 'OTRO'].includes(a.est);
+  let PIN = sessionStorage.getItem('cr_pin') || '', C = null, T = null, VISTA = 'res';
+
+  /* ---------- Acceso ---------- */
+  $('entrar').onclick = () => { const p = $('pin').value.trim(); if (!p) return; $('entrar').disabled = true; $('pErr').textContent = '';
+    api('loginCoord', [p]).then(d => { PIN = p; sessionStorage.setItem('cr_pin', p); iniciar(d); }).catch(e => $('pErr').textContent = '⚠ ' + e.message).finally(() => $('entrar').disabled = false); };
+  $('pin').addEventListener('keydown', e => { if (e.key === 'Enter') $('entrar').click(); });
+  $('salir').onclick = () => { sessionStorage.removeItem('cr_pin'); location.reload(); };
+  function iniciar(d){
+    C = d; $('login').classList.add('oculto'); $('app').classList.remove('oculto'); $('salir').classList.remove('oculto');
+    $('hSub').textContent = C.coord.n + (C.coord.regs === 'TODAS' ? ' · Todas las regiones' : ' · ' + C.coord.regs.join(', '));
+    $('fMes').value = C.hoy.slice(0, 7);
+    const regs = Object.keys(C.estructura);
+    $('fReg').innerHTML = (regs.length > 1 ? '<option value="">Todas</option>' : '') + regs.map(r => '<option>' + esc(r) + '</option>').join('');
+    $('wReg').classList.toggle('oculto', regs.length < 2);
+    $('fTipo').innerHTML = '<option value="">Todas</option>' + Object.keys(TIPO).map(t => '<option value="' + t + '">' + TIPO[t][0] + ' ' + TIPO[t][1] + '</option>').join('');
+    $('fEst').innerHTML = '<option value="">Todos</option><option value="HECHAS">Cumplidas (todas)</option>' + Object.keys(EST).map(e => '<option value="' + e + '">' + EST[e][1] + '</option>').join('');
+    $('tAut').firstChild.textContent = C.coord.aut ? '🔔 Autorizaciones ' : '📨 Mis solicitudes ';
+    llenarSup(); prepAsignar(); prepExcel();
+    cargar();
+  }
+  function llenarSup(){
+    const r = $('fReg').value, v = $('fSup').value, L = C.supervisores.filter(s => !r || s.r === r);
+    $('fSup').innerHTML = '<option value="">Todos</option>' + L.map(s => '<option value="' + s.c + '">' + esc(s.n) + '</option>').join(''); if (L.some(s => s.c === v)) $('fSup').value = v;
+  }
+  $('fReg').onchange = () => { llenarSup(); pintar(); };
+  ['fSup', 'fTipo', 'fEst'].forEach(i => $(i).onchange = pintar);
+  $('fMes').onchange = () => cargar(); $('btnAct').onclick = () => cargar(true);
+  function cargar(aviso){
+    const ym = $('fMes').value || C.hoy.slice(0, 7), [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));
+    $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
+    return api('tablero', [PIN, ym + '-01', fin]).then(d => { T = d; $('nbAut').textContent = d.nSol || ''; $('nbAut').classList.toggle('oculto', !d.nSol); $('info').textContent = 'Actualizado a las ' + d.hora + ' · ' + d.asig.length + ' actividades programadas en el mes'; pintar(); if (aviso) toast('✓ Actualizado'); })
+      .catch(e => { if (/PIN/.test(e.message)) { sessionStorage.removeItem('cr_pin'); location.reload(); } toast('⚠ ' + e.message, 6000); })
+      .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
+  }
+  function filtradas(sinEstado){
+    if (!T) return [];
+    const r = $('fReg').value, s = $('fSup').value, t = $('fTipo').value, e = $('fEst').value;
+    return T.asig.filter(a => (!r || a.r === r) && (!s || a.cs === s) && (!t || a.t === t) &&
+      (sinEstado || !e ? a.est !== 'CANCELADA' || e === 'CANCELADA' : e === 'HECHAS' ? hecha(a) : a.est === e));
+  }
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => ver(b.dataset.v));
+  function ver(v){ VISTA = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    ['res', 'cal', 'asi', 'exc', 'det', 'aut'].forEach(x => $('v' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v)); if (v === 'aut') cargarSol(); pintar(); }
+  function pintar(){ if (!T) return; if (VISTA === 'res') pintarRes(); if (VISTA === 'cal') pintarCal(); if (VISTA === 'det') pintarDet(); }
+  document.querySelectorAll('#vRes .kpi').forEach(k => k.onclick = () => { $('fEst').value = k.dataset.e; ver('det'); });
+
+  /* ---------- Resumen ---------- */
+  const barra = (cnt, tot) => '<div class="apil" role="img" aria-label="' + ORDEN_EST.map(e => EST[e][1] + ' ' + (cnt[e] || 0)).join(', ') + '">' +
+    ORDEN_EST.filter(e => cnt[e]).map(e => '<i style="width:' + (cnt[e] * 100 / tot) + '%;background:' + EST[e][2] + '" title="' + EST[e][1] + ': ' + cnt[e] + '"></i>').join('') + '</div>';
+  function cuenta(L){ const c = {}; L.forEach(a => c[a.est] = (c[a.est] || 0) + 1); return c; }
+  function pintarRes(){
+    const L = filtradas(true).filter(a => a.est !== 'CANCELADA'), c = cuenta(L), ok = (c.CUMPLIDA || 0) + (c.TARDE || 0) + (c.OTRO || 0);
+    const venc = L.filter(a => a.est === 'VENCIDA' || (a.est === 'PENDIENTE' && a.fp <= T.hoy)), cerr = L.filter(a => a.fp <= T.hoy || hecha(a));
+    $('kTot').textContent = L.length; $('kOk').textContent = ok; $('kPend').textContent = c.PENDIENTE || 0; $('kVenc').textContent = c.VENCIDA || 0; $('kOtro').textContent = c.OTRO || 0;
+    const pc = cerr.length ? Math.round(cerr.filter(hecha).length * 100 / cerr.length) : 0;
+    $('kPct').textContent = pc + '%'; $('kPct').style.color = pc >= 90 ? 'var(--verde)' : pc >= 70 ? '#B37A00' : 'var(--rojo)';
+    // Avisos
+    const pos = L.filter(a => a.t === 'ALCOHOL' && a.ev && a.ev.alerta), lejos = L.filter(a => a.t === 'VALIDACION' && a.ev && a.ev.alerta),
+          tema = L.filter(a => a.t === 'PUNTO' && a.ev && a.ev.alerta), susp = L.filter(a => a.t === 'CAMINATA' && a.ev && a.ev.alerta), inc = L.filter(a => a.t === 'VALIDACION' && a.ev && /^S/i.test(a.ev.incumple || ''));
+    let h = '';
+    if (T.nSol) h += '<div class="aviso a" data-aut="1">🔔 <b>' + T.nSol + ' cambio' + (T.nSol > 1 ? 's esperan' : ' espera') + ' tu autorización</b>. Toca para revisar.</div>';
+    if (c.VENCIDA) h += '<div class="aviso r" data-ir="VENCIDA">⏰ <b>' + c.VENCIDA + ' actividades vencidas</b> sin cumplir. Toca para verlas.</div>';
+    if (pos.length) h += '<div class="aviso r" data-ids="' + pos.map(a => a.id).join(',') + '">🚨 <b>' + pos.length + ' prueba(s) de alcohol POSITIVA(S)</b> en lectores asignados.</div>';
+    if (inc.length) h += '<div class="aviso n" data-ids="' + inc.map(a => a.id).join(',') + '">🧾 <b>' + inc.length + ' validación(es) con incumplimiento del lector.</b></div>';
+    if (lejos.length) h += '<div class="aviso n" data-ids="' + lejos.map(a => a.id).join(',') + '">📍 <b>' + lejos.length + ' validación(es) registradas lejos del punto</b> (más de ' + C.distMax + ' m).</div>';
+    if (susp.length) h += '<div class="aviso n" data-ids="' + susp.map(a => a.id).join(',') + '">⛔ <b>' + susp.length + ' caminata(s) con suspensión de labores o reposición de EPP.</b></div>';
+    if (tema.length) h += '<div class="aviso n" data-ids="' + tema.map(a => a.id).join(',') + '">🤝 <b>' + tema.length + ' punto(s) de encuentro con un tema distinto al asignado.</b></div>';
+    if (c.OTRO) h += '<div class="aviso a" data-ir="OTRO">👥 <b>' + c.OTRO + ' actividades las hizo otra persona</b> (cuentan como cumplidas).</div>';
+    $('avisos').innerHTML = h;
+    $('avisos').querySelectorAll('.aviso').forEach(el => el.onclick = () => { if (el.dataset.aut) return ver('aut'); if (el.dataset.ir) { $('fEst').value = el.dataset.ir; ver('det'); } else lista('Atención', '', T.asig.filter(a => el.dataset.ids.split(',').includes(a.id))); });
+    // Por supervisor
+    const S = {}; L.forEach(a => { (S[a.cs] = S[a.cs] || { s: a.cs, n: a.sn, L: [] }).L.push(a); });
+    C.supervisores.filter(s => (!$('fReg').value || s.r === $('fReg').value) && (!$('fSup').value || s.c === $('fSup').value)).forEach(s => { if (!S[s.c]) S[s.c] = { s: s.c, n: s.n, L: [] }; });
+    const tipos = Object.keys(TIPO).filter(t => L.some(a => a.t === t));
+    const filas = Object.values(S).map(x => { const k = cuenta(x.L), cer = x.L.filter(a => a.fp <= T.hoy || hecha(a)); x.k = k; x.p = cer.length ? Math.round(cer.filter(hecha).length * 100 / cer.length) : null; return x; })
+      .sort((a, b) => (a.p ?? 101) - (b.p ?? 101) || b.L.length - a.L.length);
+    $('tSup').innerHTML = '<thead><tr><th>Supervisor</th><th>Oficinas</th>' + tipos.map(t => '<th title="' + TIPO[t][1] + '">' + TIPO[t][0] + '</th>').join('') + '<th>Avance</th><th>Pend.</th><th>Venc.</th><th>% al día</th><th></th></tr></thead><tbody>' +
+      filas.map(x => { const s = C.supervisores.find(z => z.c === x.s) || {}, tot = x.L.length;
+        return '<tr class="clic" data-s="' + esc(x.s) + '"><td><b>' + esc(x.n) + '</b><br><small style="color:var(--t2)">' + esc(x.s) + ' · ' + esc(s.r || '') + '</small></td><td>' + esc((s.ofs || []).join(', ')) + '</td>' +
+          tipos.map(t => { const q = x.L.filter(a => a.t === t); return '<td style="text-align:center;white-space:nowrap">' + (q.length ? q.filter(hecha).length + '/' + q.length : '·') + '</td>'; }).join('') +
+          '<td style="min-width:150px">' + (tot ? barra(x.k, tot) : '<small style="color:var(--t2)">Sin actividades</small>') + '</td><td style="text-align:center">' + (x.k.PENDIENTE || '') + '</td><td style="text-align:center;color:#B00000;font-weight:800">' + (x.k.VENCIDA || '') + '</td>' +
+          '<td style="text-align:center;font-weight:800;color:' + (x.p == null ? 'var(--t2)' : x.p >= 90 ? '#0B6B3D' : x.p >= 70 ? '#8A4B00' : '#B00000') + '">' + (x.p == null ? '—' : x.p + '%') + '</td>' +
+          '<td>' + (s.t && (x.k.PENDIENTE || x.k.VENCIDA) ? '<a class="btn verde peq" target="_blank" rel="noopener" href="' + waSup(s, x.L) + '" onclick="event.stopPropagation()">💬</a>' : '') + '</td></tr>'; }).join('') + '</tbody>';
+    $('tSup').querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => { $('fSup').value = tr.dataset.s; $('fEst').value = ''; ver('det'); });
+    $('tTipo').innerHTML = '<thead><tr><th>Actividad</th><th>Asignadas</th><th>Avance</th><th>Cumplidas</th><th>Pendientes</th><th>Vencidas</th><th>Por otra persona</th></tr></thead><tbody>' +
+      Object.keys(TIPO).map(t => { const q = L.filter(a => a.t === t); if (!q.length) return ''; const k = cuenta(q);
+        return '<tr class="clic" data-t="' + t + '"><td><b>' + TIPO[t][0] + ' ' + TIPO[t][1] + '</b></td><td style="text-align:center">' + q.length + '</td><td style="min-width:160px">' + barra(k, q.length) + '</td><td style="text-align:center">' + ((k.CUMPLIDA || 0) + (k.TARDE || 0)) +
+          '</td><td style="text-align:center">' + (k.PENDIENTE || 0) + '</td><td style="text-align:center;color:#B00000;font-weight:800">' + (k.VENCIDA || 0) + '</td><td style="text-align:center">' + (k.OTRO || 0) + '</td></tr>'; }).join('') + '</tbody>';
+    $('tTipo').querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => { $('fTipo').value = tr.dataset.t; ver('det'); });
+  }
+  function waSup(s, L){
+    const p = L.filter(a => !hecha(a)).sort((a, b) => a.fl.localeCompare(b.fl));
+    const txt = '*Actividades pendientes · ' + s.n.split(' ')[0] + '*\n\n' + p.slice(0, 25).map(a => (a.est === 'VENCIDA' ? '🔴 ' : '🟡 ') + TIPO[a.t][0] + ' ' + resumen(a) + ' · límite ' + fb(a.fl).slice(0, 5)).join('\n') +
+      (p.length > 25 ? '\n… y ' + (p.length - 25) + ' más' : '') + '\n\nRevísalas en la app *Validación en Campo*:\nhttps://comsegsa-lecturas.github.io/validacion/\n\n*' + C.coord.n + '*';
+    return 'https://wa.me/' + (s.t.length === 8 ? '502' + s.t : s.t) + '?text=' + encodeURIComponent(txt);
+  }
+  function resumen(a){
+    if (a.t === 'ALCOHOL' || a.t === 'CAMINATA') return a.ln + ' (' + a.lc + ')';
+    if (a.t === 'PUNTO') return a.o + ' · ' + (a.tema && !/^libre/i.test(a.tema) ? a.tema : 'tema libre');
+    if (a.t === 'AUTOPRODUCTOR' || a.t === 'VALIDACION') return 'Medidor ' + (a.med || '—') + (a.nis ? ' · NIS ' + a.nis : '') + (a.it ? ' · Itin. ' + a.it : '');
+    return a.tema;
+  }
+
+  /* ---------- Calendario ---------- */
+  function pintarCal(){
+    const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate(), ini = (new Date(y, m - 1, 1).getDay() + 6) % 7, L = filtradas();
+    $('calTit').textContent = '📅 ' + new Date(y, m - 1, 1).toLocaleDateString('es-GT', { month: 'long', year: 'numeric' });
+    let h = '<div class="cal">' + ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(d => '<div class="ch">' + d + '</div>').join('');
+    for (let i = 0; i < ini; i++) h += '<div class="cd vac"></div>';
+    for (let d = 1; d <= nd; d++) {
+      const f = ym + '-' + String(d).padStart(2, '0'), q = L.filter(a => a.fp === f), k = cuenta(q), ti = {}; q.forEach(a => ti[a.t] = (ti[a.t] || 0) + 1);
+      h += '<div class="cd' + (f === T.hoy ? ' hoy' : '') + '" data-f="' + f + '"><b>' + d + '</b>' + (q.length ? '<span class="n">' + Object.keys(ti).map(t => TIPO[t][0] + ti[t]).join(' ') + '</span>' + barra(k, q.length) +
+        '<span class="n" style="color:' + (k.VENCIDA ? '#B00000' : 'var(--t2)') + '">' + q.filter(hecha).length + '/' + q.length + (k.VENCIDA ? ' · ' + k.VENCIDA + ' venc.' : '') + '</span>' : '') + '</div>';
+    }
+    $('cal').innerHTML = h + '</div>';
+    $('cal').querySelectorAll('.cd[data-f]').forEach(el => el.onclick = () => { const f = el.dataset.f, q = L.filter(a => a.fp === f);
+      if (!q.length) return toast('Sin actividades el ' + fb(f)); lista('📅 ' + fb(f), new Date(f + 'T12:00').toLocaleDateString('es-GT', { weekday: 'long' }), q); });
+  }
+
+  /* ---------- Lista en un cuadro y detalle de una actividad ---------- */
+  function cerrarM(){ $('modal').style.display = 'none'; }
+  $('modal').onclick = e => { if (e.target === $('modal')) cerrarM(); };
+  function lista(tit, sub, q){
+    q = q.slice().sort((a, b) => a.sn.localeCompare(b.sn) || a.t.localeCompare(b.t));
+    $('mHoja').innerHTML = '<h3>' + esc(tit) + '</h3><div class="sub">' + esc(sub) + ' · ' + q.length + ' actividades · ' + q.filter(hecha).length + ' cumplidas</div>' + tablaHtml(q) +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM; enlazarTabla($('mHoja'), q);
+  }
+  function tablaHtml(q){
+    return '<div class="tw"><table class="t"><thead><tr><th>Actividad</th><th>Supervisor</th><th>Oficina</th><th>Qué</th><th>Programada</th><th>Límite</th><th>Estado</th><th>Realizado</th></tr></thead><tbody>' +
+      q.map(a => { const e = EST[a.est] || EST.PENDIENTE;
+        return '<tr class="clic" data-id="' + esc(a.id) + '"><td>' + TIPO[a.t][0] + ' ' + esc(TIPO[a.t][1]) + '</td><td>' + esc(a.sn) + '</td><td>' + esc(a.o) + '</td><td>' + esc(resumen(a)) + '</td><td>' + fb(a.fp) + '</td><td>' + fb(a.fl) + '</td>' +
+          '<td><span class="b ' + e[0] + '">' + e[1] + '</span>' + (a.ev && a.ev.alerta ? ' <span class="b venc">⚠</span>' : '') + (a.sol ? ' <span class="b pend">⏳ Cambio por autorizar</span>' : '') + '</td><td>' + (a.ev ? fb(a.ev.f) + (a.ev.h ? ' ' + esc(a.ev.h) : '') + '<br><small>' + esc(a.ev.por || '') + '</small>' : '<small style="color:var(--t2)">' + esc(a.info || '') + '</small>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  }
+  function enlazarTabla(cont, q){ cont.querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => detalle(q.find(a => a.id === tr.dataset.id))); }
+  const fila = (k, v) => v ? '<p style="margin:3px 0"><span style="color:var(--t2)">' + k + ':</span> <b>' + esc(v) + '</b></p>' : '';
+  function detalle(a){
+    if (!a) return; const e = EST[a.est] || EST.PENDIENTE;
+    let h = '<h3>' + TIPO[a.t][0] + ' ' + esc(resumen(a)) + '</h3><div class="sub">' + esc(TIPO[a.t][1]) + ' · ' + esc(a.sn) + ' · ' + esc(a.o) + '</div>';
+    h += '<div class="g2"><div class="card" style="box-shadow:none;border:1px solid #E6EAF2"><p><span class="b ' + e[0] + '" style="font-size:13px">' + e[1] + '</span></p>' + fila('Programada', fb(a.fp)) + fila('Fecha límite', fb(a.fl)) +
+      fila('Lector', a.ln ? a.ln + ' (' + a.lc + ')' : '') + fila('Tema / instrucciones', a.tema) + fila('Tipo de validación', a.tv) + fila('Itinerario', a.it) + fila('NIS', a.nis) + fila('Medidor', a.med) + fila('Cliente', a.cli) +
+      (a.lat ? '<p style="margin:3px 0"><a href="https://www.google.com/maps?q=' + a.lat + ',' + a.lng + '" target="_blank" rel="noopener">📍 Punto asignado en Google Maps</a></p>' : '') +
+      fila('Creada', fb(a.cr) + ' por ' + a.cp) + fila('Lote', a.lote) + (a.cm ? fila('Cancelada', a.cm) : '') + '</div>';
+    h += '<div class="card" style="box-shadow:none;border:1px solid ' + (a.ev ? (a.ev.alerta ? '#F5B5B5' : '#BFE6CD') : '#E6EAF2') + '"><b>' + (a.ev ? '✅ Registro encontrado' : '⏳ Aún sin registro') + '</b>' +
+      (a.ev ? fila('Fecha', fb(a.ev.f) + (a.ev.h ? ' ' + a.ev.h : '')) + fila('Realizado por', a.ev.por) + fila('Detalle', a.ev.det) + fila('Incumplimiento del lector', a.ev.incumple) + fila('Comentarios', a.ev.com) +
+        (a.ev.gps ? '<p style="margin:3px 0"><a href="https://www.google.com/maps?q=' + a.ev.gps[0] + ',' + a.ev.gps[1] + '" target="_blank" rel="noopener">📍 Dónde se registró</a></p>' : '') +
+        (a.ev.url ? '<p style="margin:3px 0"><a href="' + esc(a.ev.url) + '" target="_blank" rel="noopener">📷 Ver evidencia</a></p>' : '') : '<p style="color:var(--t2);font-size:13px">' + esc(a.info || 'Se marcará sola cuando llegue el registro.') + '</p>') + '</div></div>';
+    if (a.ev && a.ev.fotos && a.ev.fotos.length) h += '<div class="fotosM" id="mFotos">' + a.ev.fotos.map((u, i) => '<div class="sub" data-u="' + esc(u) + '">⏳ Cargando foto ' + (i + 1) + '…</div>').join('') + '</div>';
+    if (a.sol && a.est !== 'CANCELADA' && !hecha(a)) h += '<div class="aviso n" style="margin-top:12px;cursor:default">⏳ Esta actividad tiene un cambio <b>esperando autorización</b>' + (C.coord.aut ? '. <a href="#" id="mIrAut">Revisarlo</a>' : ' del Jefe de Operaciones.') + '</div>';
+    else if (a.est !== 'CANCELADA' && !hecha(a)) h += '<div class="card" style="box-shadow:none;border:1px solid #E6EAF2;margin-top:12px"><b>Cambios</b>' + (C.coord.aut ? '' : ' <small style="color:#8A4B00;font-weight:700">· cambiar fecha, reasignar o cancelar requiere autorización del Jefe de Operaciones</small>') + '<div class="g3">' +
+      '<div><label class="lb">Fecha programada</label><input type="date" id="mFp" value="' + a.fp + '"></div><div><label class="lb">Fecha límite</label><input type="date" id="mFl" value="' + a.fl + '"></div><div><label class="lb">Reasignar a</label><select id="mSup">' +
+      C.supervisores.filter(s => s.r === a.r || C.coord.regs === 'TODAS').map(s => '<option value="' + s.c + '"' + (s.c === a.cs ? ' selected' : '') + '>' + esc(s.n) + '</option>').join('') + '</select></div>' +
+      '</div><p id="mAvisoF" style="font-size:12.5px;color:var(--t2);margin:6px 0 0"></p>' +
+      (C.coord.aut ? '' : '<label class="lb">Motivo del cambio *</label><input id="mMotC" maxlength="400" placeholder="Ej.: le di otra instrucción, se movió para el viernes">') +
+      '<button class="btn" type="button" id="mGuardar" style="margin-top:8px">' + (C.coord.aut ? '💾 Guardar cambios' : '📨 Solicitar autorización') + '</button>' +
+      '<div style="display:flex;gap:8px;margin-top:10px"><input id="mMot" placeholder="Motivo de la cancelación"><button class="btn rojo" type="button" id="mCancelar">' + (C.coord.aut ? '✕ Cancelar actividad' : '✕ Solicitar cancelación') + '</button></div></div>';
+    if (a.est === 'CANCELADA') h += '<button class="btn sec" type="button" id="mReac" style="margin-top:10px">↩ Reactivar actividad</button>';
+    h += '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
+    $('mHoja').innerHTML = h; $('modal').style.display = 'flex'; $('mHoja').scrollTop = 0; $('mX').onclick = cerrarM;
+    if ($('mFotos')) $('mFotos').querySelectorAll('[data-u]').forEach(el => { const id = (el.dataset.u.match(/id=([\w-]+)/) || [])[1]; if (!id) return;
+      api('fotoCoord', [PIN, id]).then(f => el.outerHTML = '<a href="' + esc(el.dataset.u) + '" target="_blank" rel="noopener"><img src="data:' + f.tipo + ';base64,' + f.datos + '" alt="Foto"></a>').catch(x => el.textContent = '⚠ ' + x.message); });
+    if ($('mIrAut')) $('mIrAut').onclick = e => { e.preventDefault(); cerrarM(); ver('aut'); };
+    const cambio = (c, msg) => api('editar', [PIN, a.id, c]).then(r => { cerrarM(); cargar(); if (r.pendiente) return avisoSolicitud(r, c.motivo || c.cancelar); toast(msg); }).catch(x => toast('⚠ ' + x.message, 5000));
+    if ($('mFp')) {
+      // Al mover la fecha programada, la fecha límite se corre igual (se mantienen los días de tolerancia)
+      const tol = Math.max(0, diasEntre(a.fp, a.fl));
+      $('mFp').onchange = () => { if ($('mFp').value) { $('mFl').value = sumar($('mFp').value, tol); avisoF(); } };
+      $('mFl').onchange = avisoF; $('mSup').onchange = avisoF;
+      function avisoF(){ const s = C.supervisores.find(x => x.c === $('mSup').value) || {};
+        $('mAvisoF').textContent = ($('mFp').value !== a.fp ? 'Pasa del ' + fb(a.fp) + ' al ' + fb($('mFp').value) + '. ' : '') + ($('mSup').value !== a.cs ? 'Se le quita a ' + a.sn.split(' ')[0] + ' y le aparece a ' + (s.n || '').split(' ')[0] + ' en su app.' : ''); }
+    }
+    if ($('mGuardar')) $('mGuardar').onclick = () => {
+      const c = {}; if ($('mFp').value && $('mFp').value !== a.fp) c.fp = $('mFp').value; if ($('mFl').value && $('mFl').value !== a.fl) c.fl = $('mFl').value; if ($('mSup').value !== a.cs) c.cs = $('mSup').value;
+      if (!Object.keys(c).length) return toast('No hay cambios');
+      if (($('mFl').value || a.fl) < ($('mFp').value || a.fp)) return toast('La fecha límite no puede ser antes de la fecha programada');
+      if (!C.coord.aut) { c.motivo = $('mMotC').value.trim(); if (!c.motivo) return toast('Escribe el motivo del cambio'); }
+      cambio(c, c.cs ? '✓ Actividad reasignada' : '✓ Fecha cambiada');
+      if (c.cs && C.coord.aut) { const s = C.supervisores.find(x => x.c === c.cs) || {};
+        if (s.t) window.open('https://wa.me/' + (s.t.length === 8 ? '502' + s.t : s.t) + '?text=' + encodeURIComponent('*Nueva actividad asignada · ' + s.n.split(' ')[0] + '*\n\n' + TIPO[a.t][0] + ' ' + resumen(a) + ' · ' + fb(c.fp || a.fp).slice(0, 5) + '\n\nLa ves en la app *Validación en Campo*:\nhttps://comsegsa-lecturas.github.io/validacion/\n\n*' + C.coord.n + '*'), '_blank'); }
+    };
+    if ($('mCancelar')) $('mCancelar').onclick = () => { const m = $('mMot').value.trim(); if (!m) return toast('Escribe el motivo'); cambio({ cancelar: m }, '✓ Actividad cancelada'); };
+    if ($('mReac')) $('mReac').onclick = () => cambio({ reactivar: true }, '✓ Actividad reactivada');
+  }
+
+  /* ---------- Autorizaciones ---------- */
+  const waLink = (t, txt) => 'https://wa.me/' + (t.length === 8 ? '502' + t : t) + '?text=' + encodeURIComponent(txt);
+  function avisoSolicitud(r, motivo){
+    const txt = '*Solicitud de cambio · Cronograma de Supervisores*\n\n' + r.actividad + '\n' + r.texto + '\nMotivo: ' + motivo + '\n\nAutorízala en el Cronograma (pestaña 🔔 Autorizaciones):\nhttps://comsegsa-lecturas.github.io/validacion/cronograma.html\n\n*' + C.coord.n + '*';
+    $('mHoja').innerHTML = '<h3>📨 Solicitud enviada</h3><div class="sub">El cambio se aplicará cuando lo autorice el Jefe de Operaciones.</div><div class="sol"><b>' + esc(r.actividad) + '</b><div class="cam">' + esc(r.texto) + '</div><small>Motivo: ' + esc(motivo) + '</small></div>' +
+      (C.autorizan || []).filter(x => x.t).map(x => '<a class="btn verde" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="' + waLink(x.t, txt) + '">💬 Avisar a ' + esc(x.n.split(' (')[0]) + ' por WhatsApp</a>').join('') +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:10px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+  let SOL = null;
+  function cargarSol(){
+    $('autTit').textContent = C.coord.aut ? 'Cambios por autorizar' : 'Mis solicitudes de cambio';
+    $('autAyuda').textContent = C.coord.aut ? 'Cambios de fecha, reasignaciones y cancelaciones que pidieron los coordinadores. No se aplican hasta que los autorices.' : 'Los cambios de fecha, reasignaciones y cancelaciones se aplican cuando los autoriza el Jefe de Operaciones.';
+    $('autLista').innerHTML = '<div class="sub">⏳ Cargando…</div>';
+    api('solicitudes', [PIN]).then(d => { SOL = d.lista; pintarSol(); }).catch(e => $('autLista').innerHTML = '<div class="sub">⚠ ' + esc(e.message) + '</div>');
+  }
+  function pintarSol(){
+    const P = SOL.filter(x => x.e === 'PENDIENTE'), R = SOL.filter(x => x.e !== 'PENDIENTE');
+    $('nbAut').textContent = C.coord.aut ? P.length || '' : ''; $('nbAut').classList.toggle('oculto', !C.coord.aut || !P.length);
+    const tarjeta = x => '<div class="sol"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h4>' + esc(x.act) + '</h4><span class="b ' + (x.e === 'PENDIENTE' ? 'pend' : x.e === 'AUTORIZADA' ? 'ok' : 'venc') + '">' +
+      ({ PENDIENTE: '⏳ Por autorizar', AUTORIZADA: '✓ Autorizada', RECHAZADA: '✕ Rechazada' }[x.e] || x.e) + '</span></div>' +
+      '<small style="color:var(--t2)">Supervisor: ' + esc(x.sn) + ' · Pedido por <b>' + esc(x.por) + '</b> el ' + esc(fb(x.f.slice(0, 10)) + ' ' + x.f.slice(11)) + '</small>' +
+      '<div class="cam">' + esc(x.cambio) + '</div><p style="margin:0;font-size:13.5px"><span style="color:var(--t2)">Motivo:</span> ' + esc(x.mot) + '</p>' +
+      (x.e !== 'PENDIENTE' ? '<p style="margin:6px 0 0;font-size:12.5px;color:var(--t2)">' + esc(x.res) + ' · ' + esc(fb(x.fr.slice(0, 10)) + ' ' + x.fr.slice(11)) + (x.com ? ' · “' + esc(x.com) + '”' : '') + '</p>' : '') +
+      (x.e === 'PENDIENTE' && C.coord.aut ? '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><input data-com="' + esc(x.sid) + '" placeholder="Comentario (opcional)" style="flex:1;min-width:180px">' +
+        '<button class="btn verde" type="button" data-ok="' + esc(x.sid) + '">✓ Autorizar</button><button class="btn rojo" type="button" data-no="' + esc(x.sid) + '">✕ Rechazar</button></div>' : '') + '</div>';
+    $('autLista').innerHTML = (P.length ? P.map(tarjeta).join('') : '<div class="sub" style="padding:10px 0">' + (C.coord.aut ? '🎉 No hay cambios esperando tu autorización.' : 'No tienes solicitudes pendientes.') + '</div>') +
+      (R.length ? '<h2 style="margin-top:16px">Resueltas (últimos 30 días)</h2>' + R.map(tarjeta).join('') : '');
+    const res = (sid, ok) => { const com = ($('autLista').querySelector('[data-com="' + sid + '"]') || {}).value || '', x = SOL.find(z => z.sid === sid);
+      api('resolver', [PIN, sid, ok, com]).then(() => { toast(ok ? '✓ Cambio autorizado y aplicado' : 'Solicitud rechazada'); cargarSol(); cargar(); avisoResuelto(x, ok, com); })
+        .catch(e => toast('⚠ ' + e.message, 5000)); };
+    $('autLista').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => res(b.dataset.ok, true));
+    $('autLista').querySelectorAll('[data-no]').forEach(b => b.onclick = () => res(b.dataset.no, false));
+  }
+  function avisoResuelto(x, ok, com){
+    const a = [];
+    if (x.tp) a.push(['💬 Avisar a ' + x.por.split(' (')[0], waLink(x.tp, '*Tu solicitud de cambio fue ' + (ok ? 'AUTORIZADA ✅' : 'RECHAZADA ❌') + '*\n\n' + x.act + '\n' + x.cambio + (com ? '\nComentario: ' + com : '') + '\n\n*' + C.coord.n + '*')]);
+    if (ok && x.nst) a.push(['💬 Avisar al nuevo supervisor (' + x.nsup.split(' ')[0] + ')', waLink(x.nst, '*Nueva actividad asignada · ' + x.nsup.split(' ')[0] + '*\n\n' + x.act + '\n' + x.cambio + '\n\nLa ves en la app *Validación en Campo*:\nhttps://comsegsa-lecturas.github.io/validacion/\n\n*' + C.coord.n + '*')]);
+    if (!a.length) return;
+    $('mHoja').innerHTML = '<h3>' + (ok ? '✓ Cambio autorizado' : 'Solicitud rechazada') + '</h3><div class="sub">' + esc(x.act) + '</div>' + a.map(z => '<a class="btn verde" style="width:100%;margin-top:8px" target="_blank" rel="noopener" href="' + z[1] + '">' + esc(z[0]) + '</a>').join('') +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:10px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+
+  /* ---------- Detalle (tabla) ---------- */
+  $('dBusca').oninput = () => pintarDet();
+  function pintarDet(){
+    const q = $('dBusca').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const L = filtradas().filter(a => !q || [a.sn, a.o, a.ln, a.lc, a.med, a.nis, a.it, a.tema, a.tv, a.cli, a.lote].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(q))
+      .sort((a, b) => a.fp.localeCompare(b.fp) || a.sn.localeCompare(b.sn));
+    $('dWrap').innerHTML = L.length ? tablaHtml(L) : '<div style="padding:24px;text-align:center;color:var(--t2)">Sin actividades en este filtro</div>';
+    enlazarTabla($('dWrap'), L);
+    $('dInfo').textContent = L.length + ' actividades · ' + L.filter(hecha).length + ' cumplidas';
+    pintarDet.L = L;
+  }
+  function libXlsx(){ if (window.XLSX) return Promise.resolve(); return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el lector de Excel')); document.head.appendChild(s); }); }
+  $('dExcel').onclick = async () => {
+    try { await libXlsx(); } catch (e) { return toast('⚠ ' + e.message); }
+    const L = pintarDet.L || [];
+    const filas = L.map(a => ({ 'ID': a.id, 'Actividad': TIPO[a.t][1], 'Región': a.r, 'Oficina': a.o, 'Supervisor': a.sn, 'Código supervisor': a.cs, 'Lector': a.ln, 'Código lector': a.lc,
+      'Tema / instrucciones': a.tema, 'Tipo de validación': a.tv, 'Itinerario': a.it, 'NIS': a.nis, 'Medidor': a.med, 'Cliente': a.cli, 'Programada': fb(a.fp), 'Fecha límite': fb(a.fl),
+      'Estado': (EST[a.est] || [])[1], 'Fecha realizada': a.ev ? fb(a.ev.f) + (a.ev.h ? ' ' + a.ev.h : '') : '', 'Realizada por': a.ev ? a.ev.por : '', 'Detalle': a.ev ? a.ev.det : a.info || '', 'Lote': a.lote, 'Creada por': a.cp }));
+    const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = Object.keys(filas[0] || { a: 1 }).map(() => ({ wch: 18 }));
+    XLSX.utils.book_append_sheet(wb, ws, 'Actividades'); XLSX.writeFile(wb, 'Cronograma_Supervisores_' + $('fMes').value + '.xlsx');
+  };
+
+  /* ---------- Asignar ---------- */
+  let AT = '', SELEC = new Set();
+  const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  function prepAsignar(){
+    const sup = C.supervisores;
+    $('aSup').innerHTML = sup.map(s => '<option value="' + s.c + '">' + esc(s.n) + ' · ' + esc(s.r) + '</option>').join('');
+    $('aTema').innerHTML = C.opciones.temas.map(t => '<option>' + esc(t) + '</option>').join('');
+    $('aTv').innerHTML = C.opciones.tipoVal.map(t => '<option>' + esc(t) + '</option>').join('');
+    $('aDias').innerHTML = DIAS.map((d, i) => '<label><input type="checkbox" value="' + ((i + 1) % 7) + '"' + (i === 1 || i === 3 ? ' checked' : '') + '>' + d + '</label>').join('');
+    const h = C.hoy, fin = iso(new Date(+h.slice(0, 4), +h.slice(5, 7), 0));
+    $('aFp').value = h; $('aHasta').value = fin; $('aPDesde').value = h; $('aPHasta').value = fin; $('aUFp').value = h; $('aUFl').value = sumar(h, 2);
+    document.querySelectorAll('#aTipo button').forEach(b => b.onclick = () => { AT = b.dataset.t; document.querySelectorAll('#aTipo button').forEach(x => x.classList.toggle('on', x === b)); formAsig(); });
+    $('aSup').onchange = () => { llenarOf(); formAsig(); }; $('aOf').onchange = () => { SELEC.clear(); pintarLec(); prevAsig(); };
+    ['aModo', 'aFp', 'aHasta', 'aTol', 'aPDesde', 'aPHasta', 'aPTol', 'aUFp', 'aUFl'].forEach(i => $(i).onchange = () => { $('wHasta').classList.toggle('oculto', $('aModo').value !== 'repartir'); $('aFpL').textContent = $('aModo').value === 'repartir' ? 'Desde' : 'Fecha'; prevAsig(); });
+    $('aDias').onchange = prevAsig; $('aBusca').oninput = pintarLec; $('aIrExc').onclick = () => { $('eTipo').value = 'AUTOPRODUCTOR'; $('eTipo').onchange(); ver('exc'); };
+    const marcar = f => { lecsOf().forEach(l => { if (f(l)) SELEC.add(l.c); else SELEC.delete(l.c); }); pintarLec(); prevAsig(); };
+    const k = () => AT === 'ALCOHOL' ? 'ua' : 'uc';
+    $('aSelSin').onclick = () => marcar(l => !l[k()] || l[k()].slice(0, 7) < C.hoy.slice(0, 7));
+    $('aSel30').onclick = () => marcar(l => !l[k()] || diasEntre(l[k()], C.hoy) > 30);
+    $('aSelTodos').onclick = () => marcar(() => true); $('aSelNinguno').onclick = () => marcar(() => false);
+    llenarOf();
+  }
+  function llenarOf(){
+    const s = C.supervisores.find(x => x.c === $('aSup').value); if (!s) return;
+    const reg = C.estructura[s.r] || [], otras = Object.values(C.estructura).flat().filter(o => !s.ofs.includes(o));
+    $('aOf').innerHTML = '<optgroup label="Sus oficinas">' + s.ofs.map(o => '<option>' + esc(o) + '</option>').join('') + '</optgroup><optgroup label="Apoyo en otra oficina">' + otras.map(o => '<option>' + esc(o) + '</option>').join('') + '</optgroup>';
+    $('aSupInfo').textContent = 'A cargo de: ' + s.ofs.join(', ') + (reg.length ? ' · ' + s.r : ''); SELEC.clear();
+  }
+  function formAsig(){
+    $('aForm').classList.toggle('oculto', !AT);
+    $('aLec').classList.toggle('oculto', !(AT === 'ALCOHOL' || AT === 'CAMINATA')); $('aPun').classList.toggle('oculto', AT !== 'PUNTO');
+    $('aUno').classList.toggle('oculto', !(AT === 'VALIDACION' || AT === 'OTRA')); $('aMedidor').classList.toggle('oculto', AT !== 'VALIDACION'); $('aAp').classList.toggle('oculto', AT !== 'AUTOPRODUCTOR');
+    $('aInsL').textContent = AT === 'OTRA' ? 'Descripción de la actividad *' : 'Instrucciones'; $('aCrear').classList.toggle('oculto', AT === 'AUTOPRODUCTOR');
+    pintarLec(); prevAsig();
+  }
+  const lecsOf = () => { const sup = new Set(C.supervisores.map(s => s.c)); return C.lectores.filter(l => l.o === $('aOf').value && !sup.has(l.c)); };
+  function pintarLec(){
+    if (!(AT === 'ALCOHOL' || AT === 'CAMINATA')) return;
+    const k = AT === 'ALCOHOL' ? 'ua' : 'uc', q = $('aBusca').value.toLowerCase();
+    const L = lecsOf().filter(l => !q || (l.n + ' ' + l.c).toLowerCase().includes(q)).sort((a, b) => (a[k] || '0').localeCompare(b[k] || '0') || a.n.localeCompare(b.n));
+    $('aLista').innerHTML = L.length ? L.map(l => { const d = l[k] ? diasEntre(l[k], C.hoy) : null;
+      return '<label><input type="checkbox" value="' + esc(l.c) + '"' + (SELEC.has(l.c) ? ' checked' : '') + '><span class="x">' + esc(l.n) + ' <small>· ' + esc(l.c) + '</small></span><span class="b ' + (d === null || d > 30 ? 'venc' : d > 15 ? 'pend' : 'ok') + '">' +
+        (d === null ? 'Sin registro' : 'Última hace ' + d + ' día' + (d === 1 ? '' : 's')) + '</span></label>'; }).join('') : '<p style="padding:14px;color:var(--t2)">Sin lectores activos en esta oficina</p>';
+    $('aLista').querySelectorAll('input').forEach(i => i.onchange = () => { if (i.checked) SELEC.add(i.value); else SELEC.delete(i.value); prevAsig(); });
+  }
+  function habiles(desde, hasta, dias){ const out = []; for (let f = desde; f <= hasta && out.length < 400; f = sumar(f, 1)) { const w = new Date(f + 'T12:00').getDay(); if (!dias || dias.includes(w)) out.push(f); } return out; }
+  function armarLista(){
+    const cs = $('aSup').value, o = $('aOf').value, L = [];
+    if (AT === 'ALCOHOL' || AT === 'CAMINATA') {
+      const sel = [...SELEC], tol = +$('aTol').value;
+      let fechas = [$('aFp').value];
+      if ($('aModo').value === 'repartir') fechas = habiles($('aFp').value, $('aHasta').value, [1, 2, 3, 4, 5, 6]);
+      if (!fechas.length || !fechas[0]) return [];
+      // ordenar: primero quien más tiempo lleva sin una
+      const k = AT === 'ALCOHOL' ? 'ua' : 'uc', LE = {}; C.lectores.forEach(l => LE[l.c] = l);
+      sel.sort((a, b) => ((LE[a] || {})[k] || '0').localeCompare((LE[b] || {})[k] || '0'));
+      sel.forEach((c, i) => { const f = fechas[Math.floor(i * fechas.length / sel.length)]; L.push({ t: AT, cs, o, lc: c, fp: f, fl: sumar(f, tol) }); });
+    } else if (AT === 'PUNTO') {
+      const dias = [...$('aDias').querySelectorAll('input:checked')].map(i => +i.value), tema = $('aTemaOtro').value.trim() || $('aTema').value, tol = +$('aPTol').value;
+      habiles($('aPDesde').value, $('aPHasta').value, dias).forEach(f => L.push({ t: 'PUNTO', cs, o, fp: f, fl: sumar(f, tol), tema }));
+    } else if (AT === 'VALIDACION' || AT === 'OTRA') {
+      if (!$('aUFp').value) return [];
+      const x = { t: AT, cs, o, fp: $('aUFp').value, fl: $('aUFl').value && $('aUFl').value >= $('aUFp').value ? $('aUFl').value : $('aUFp').value, tema: $('aIns').value.trim() };
+      if (AT === 'VALIDACION') Object.assign(x, { med: $('aMed').value.trim().toUpperCase(), nis: $('aNis').value.trim(), it: $('aIt').value.trim(), tv: $('aTv').value, cli: $('aCli').value.trim(), ...coords($('aLat').value, $('aLng').value) });
+      L.push(x);
+    }
+    return L;
+  }
+  function prevAsig(){
+    if (!AT || AT === 'AUTOPRODUCTOR') return;
+    const L = armarLista(), s = C.supervisores.find(x => x.c === $('aSup').value) || {};
+    const fechas = [...new Set(L.map(x => x.fp))].sort();
+    const PL = { ALCOHOL: ['prueba de alcohol', 'pruebas de alcohol'], CAMINATA: ['caminata de seguridad', 'caminatas de seguridad'], PUNTO: ['punto de encuentro', 'puntos de encuentro'], VALIDACION: ['validación en campo', 'validaciones en campo'], OTRA: ['actividad', 'actividades'] }[AT];
+    $('aPrev').innerHTML = L.length ? 'Se crearán <b>' + L.length + '</b> ' + PL[L.length > 1 ? 1 : 0] + ' para <b>' + esc(s.n || '') + '</b> en ' + esc($('aOf').value) +
+      ' · ' + (fechas.length > 1 ? 'del ' + fb(fechas[0]) + ' al ' + fb(fechas[fechas.length - 1]) + ' (' + fechas.length + ' días, ~' + Math.ceil(L.length / fechas.length) + ' por día)' : 'el ' + fb(fechas[0])) : 'Completa los datos para ver cuántas actividades se crearán.';
+    $('aCrear').disabled = !L.length;
+  }
+  ['aMed', 'aIns', 'aTemaOtro'].forEach(i => $(i).oninput = prevAsig);
+  $('aCrear').onclick = () => {
+    const L = armarLista(); if (!L.length) return toast('No hay actividades para crear');
+    if ((AT === 'ALCOHOL' || AT === 'CAMINATA') && !SELEC.size) return toast('Elige al menos un lector');
+    if (AT === 'VALIDACION' && !L[0].med && !L[0].nis) return toast('Escribe el medidor o el NIS');
+    if (AT === 'OTRA' && !L[0].tema) return toast('Describe la actividad');
+    $('aCrear').disabled = true; $('aCrear').textContent = '⏳ Creando…';
+    api('crear', [PIN, L, '']).then(r => { toast('✓ ' + r.n + ' actividades creadas'); avisoCreadas(L); SELEC.clear(); pintarLec(); cargar(); })
+      .catch(e => toast('⚠ ' + e.message, 6000)).finally(() => { $('aCrear').disabled = false; $('aCrear').textContent = '✅ Crear actividades'; });
+  };
+  function avisoCreadas(L){
+    const s = C.supervisores.find(x => x.c === L[0].cs) || {};
+    const LE = {}; C.lectores.forEach(l => LE[l.c] = l);
+    const txt = '*Nuevas actividades asignadas · ' + (s.n || '').split(' ')[0] + '*\n\n' + L.slice(0, 30).map(a => TIPO[a.t][0] + ' ' + (a.lc ? (LE[a.lc] || {}).n + ' (' + a.lc + ')' : a.t === 'PUNTO' ? a.o + ' · ' + (/^libre/i.test(a.tema) ? 'tema libre' : a.tema) : a.med ? 'Medidor ' + a.med : a.tema) +
+      ' · ' + fb(a.fp).slice(0, 5) + (a.fl !== a.fp ? ' al ' + fb(a.fl).slice(0, 5) : '')).join('\n') + (L.length > 30 ? '\n… y ' + (L.length - 30) + ' más' : '') +
+      '\n\nLas ves en la app *Validación en Campo*:\nhttps://comsegsa-lecturas.github.io/validacion/\n\n*' + C.coord.n + '*';
+    $('mHoja').innerHTML = '<h3>✅ ' + L.length + ' actividades creadas</h3><div class="sub">Ya aparecen en la app del supervisor.</div>' +
+      (s.t ? '<a class="btn verde" style="width:100%;padding:14px" target="_blank" rel="noopener" href="https://wa.me/' + (s.t.length === 8 ? '502' + s.t : s.t) + '?text=' + encodeURIComponent(txt) + '">💬 Avisarle por WhatsApp a ' + esc(s.n.split(' ')[0]) + '</a>' : '<p style="color:var(--t2)">Agrega su teléfono en la pestaña SUPERVISORES para avisarle por WhatsApp desde aquí.</p>') +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:10px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+
+  /* ---------- Cargar Excel ---------- */
+  function coords(y, x){
+    const n = v => { const s = String(v == null ? '' : v).trim().replace(/\s/g, ''); if (!s) return null; const t = /^-?\d+,\d+$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, ''); const k = Number(t); return isFinite(k) ? k : null; };
+    let lat = n(y), lng = n(x);
+    if (lat != null && lng != null && Math.abs(lat) > 80 && Math.abs(lng) < 30) [lat, lng] = [lng, lat];   // vienen al revés
+    if (lng != null && lng > 0 && lng > 80) lng = -lng;                                                      // longitud de Guatemala sin el signo
+    return { lat: lat != null && lat > 13 && lat < 18.6 ? lat : '', lng: lng != null && lng < -88 && lng > -92.6 ? lng : '' };
+  }
+  const COLS = { VALIDACION: { of: ['OFICINA', 'OFICINA COMERCIAL', 'CENTRO', 'CENTRO DE LECTURA'], it: ['ITINERARIO', 'NO. ITINERARIO', 'NO ITINERARIO', 'ITINERARIO DE LECTURA'], nis: ['NIS', 'NO. NIS', 'NO NIS'],
+                  med: ['MEDIDOR', 'NO. MEDIDOR', 'NO MEDIDOR', 'ID. MEDIDOR', 'CONTADOR'], f: ['FECHA', 'FECHA PROGRAMADA', 'F_PREVISTAS'], lat: ['LATITUD', 'LATITUD (Y)', 'Y', 'LAT'], lng: ['LONGITUD', 'LONGITUD (X)', 'X', 'LON', 'LNG'],
+                  tv: ['TIPO DE VALIDACION', 'TIPO VALIDACION', 'TIPO'], sup: ['SUPERVISOR', 'CODIGO SUPERVISOR', 'COD SUPERVISOR'], ins: ['OBSERVACION', 'OBSERVACIONES', 'INSTRUCCIONES', 'COMENTARIO'], cli: ['CLIENTE', 'NOMBRE COMPLETO DEL CLIENTE - CLIENTES', 'NOMBRE CLIENTE'] } };
+  COLS.AUTOPRODUCTOR = COLS.VALIDACION;
+  const sinT = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+  let EX = null;
+  function prepExcel(){
+    $('eTv').innerHTML = C.opciones.tipoVal.map(t => '<option>' + esc(t) + '</option>').join('');
+    $('eFp').value = C.hoy;
+    $('eTipo').onchange = () => { const v = $('eTipo').value === 'VALIDACION';
+      $('eAyuda').innerHTML = v ? 'Columnas: <b>OFICINA, ITINERARIO, NIS, MEDIDOR, FECHA, LATITUD (Y), LONGITUD (X)</b>. Opcionales: TIPO DE VALIDACION, SUPERVISOR (código), OBSERVACION, CLIENTE. Si no trae supervisor, se asigna al de la oficina.'
+        : 'Columnas: <b>OFICINA, ITINERARIO, NIS, MEDIDOR, FECHA</b> (fecha prevista). Opcionales: SUPERVISOR (código), CLIENTE, OBSERVACION. También sirve la exportación de <b>Ingreso ZC ZO</b> (No. NIS, Id. Medidor, Oficina comercial, Itinerario de lectura, F_Previstas). Se marca cumplido cuando el NIS aparece Ingresado.';
+      $('wETv').classList.toggle('oculto', !v); if (EX) revisar(); };
+    $('eTipo').onchange();
+    $('eFile').onchange = async () => {
+      const f = $('eFile').files[0]; if (!f) return;
+      try { await libXlsx(); } catch (e) { return toast('⚠ ' + e.message); }
+      const buf = await f.arrayBuffer(), wb = XLSX.read(buf, { cellDates: false }), ws = wb.Sheets[wb.SheetNames[0]];
+      const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+      let hi = aoa.findIndex(r => r.some(c => /MEDIDOR|NIS/.test(sinT(c)))); if (hi < 0) return toast('⚠ No encontré los títulos (MEDIDOR o NIS) en la primera hoja', 6000);
+      EX = { enc: aoa[hi].map(sinT), filas: aoa.slice(hi + 1).filter(r => r.some(c => String(c).trim() !== '')), nombre: f.name };
+      $('eLote').value = f.name.replace(/\.[^.]+$/, '').slice(0, 60); revisar(); $('eFile').value = '';
+    };
+    $('eCrear').onclick = crearExcel;
+    ['eTv', 'eFp', 'eTol', 'eIns'].forEach(i => $(i).onchange = () => EX && revisar());
+  }
+  function fechaX(v){
+    if (v instanceof Date && !isNaN(v)) return iso(v);
+    if (typeof v === 'number' && v > 30000 && v < 80000) { const d = new Date((Math.floor(v + 0.001) - 25569) * 864e5); return iso(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); }
+    const s = String(v || '').trim(); let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/); if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : '';
+  }
+  const ofDe = t => { const u = sinT(t).replace(/^(OCC|CL|OFICINA)\s+/, '').replace(/^\d+\s+/, ''); const todas = Object.values(C.estructura).flat();
+    const alias = { 'PETEN': 'Santa Elena', 'STA CRUZ DEL QUICHE': 'Quiché', 'SANTA CRUZ DEL QUICHE': 'Quiché', 'LA LIBERTAD PETEN': 'La Libertad' };
+    return alias[u] || todas.find(o => sinT(o) === u) || todas.find(o => u.indexOf(sinT(o)) === 0) || ''; };
+  function revisar(){
+    const tipo = $('eTipo').value, K = COLS[tipo], col = k => EX.enc.findIndex(h => K[k].includes(h));
+    const ix = {}; Object.keys(K).forEach(k => ix[k] = col(k));
+    const val = (r, k) => ix[k] >= 0 ? r[ix[k]] : '';
+    const supPorOf = {}; C.supervisores.forEach(s => s.ofs.forEach(o => { if (!supPorOf[o]) supPorOf[o] = s.c; }));
+    EX.ofSup = EX.ofSup || {};
+    const tol = +$('eTol').value;
+    EX.items = EX.filas.map((r, i) => {
+      const o = ofDe(val(r, 'of')), med = String(val(r, 'med')).trim().toUpperCase(), nis = String(val(r, 'nis')).trim().replace(/\.0+$/, ''), fp = fechaX(val(r, 'f')) || $('eFp').value;
+      const c = coords(val(r, 'lat'), val(r, 'lng')), supF = String(val(r, 'sup')).trim().replace(/\.0+$/, '');
+      const cs = (supF && C.supervisores.some(s => s.c === supF) ? supF : '') || EX.ofSup[o] || supPorOf[o] || '';
+      const err = []; if (!med && !nis) err.push('sin NIS ni medidor'); if (!o) err.push('oficina "' + val(r, 'of') + '" no reconocida'); if (!cs) err.push('sin supervisor');
+      if (tipo === 'VALIDACION' && (!c.lat || !c.lng)) err.push('sin coordenadas válidas');
+      return { n: i + 1, t: tipo, cs, o, fp, fl: sumar(fp, tol), med, nis, it: String(val(r, 'it')).trim(), tv: String(val(r, 'tv')).trim() || (tipo === 'VALIDACION' ? $('eTv').value : ''),
+        tema: [String(val(r, 'ins')).trim(), $('eIns').value.trim()].filter(Boolean).join(' · '), cli: String(val(r, 'cli')).trim(), lat: c.lat, lng: c.lng, err, sinGps: tipo === 'VALIDACION' && (!c.lat || !c.lng) };
+    });
+    // Supervisor por oficina (se puede cambiar)
+    const ofs = [...new Set(EX.items.map(x => x.o).filter(Boolean))].sort();
+    $('eSupOf').innerHTML = ofs.map(o => '<div><label class="lb">' + esc(o) + ' (' + EX.items.filter(x => x.o === o).length + ')</label><select data-o="' + esc(o) + '">' + '<option value="">— Elegir —</option>' +
+      C.supervisores.map(s => '<option value="' + s.c + '"' + ((EX.ofSup[o] || supPorOf[o]) === s.c ? ' selected' : '') + '>' + esc(s.n) + '</option>').join('') + '</select></div>').join('') || '<p style="color:var(--t2)">Ninguna oficina reconocida</p>';
+    $('eSupOf').querySelectorAll('select').forEach(s => s.onchange = () => { EX.ofSup[s.dataset.o] = s.value; revisar(); });
+    const ok = EX.items.filter(x => !x.err.length), mal = EX.items.filter(x => x.err.length);
+    const fs = [...new Set(ok.map(x => x.fp))].sort(), porSup = {}; ok.forEach(x => porSup[x.cs] = (porSup[x.cs] || 0) + 1);
+    $('eTit').textContent = 'Revisión · ' + EX.nombre;
+    $('ePrev').innerHTML = '<b>' + ok.length + '</b> listas para crear' + (mal.length ? ' · <span style="color:#B00000">' + mal.length + ' con errores (no se crearán)</span>' : '') +
+      (fs.length ? ' · ' + (fs.length > 1 ? 'del ' + fb(fs[0]) + ' al ' + fb(fs[fs.length - 1]) : fb(fs[0])) : '') + '<br>' + Object.keys(porSup).map(c => esc((C.supervisores.find(s => s.c === c) || {}).n || c) + ': ' + porSup[c]).join(' · ');
+    const cab = ['#', 'Oficina', 'Supervisor', 'Itinerario', 'NIS', 'Medidor', 'Fecha', tipo === 'VALIDACION' ? 'Coordenadas' : 'Cliente', 'Observación'];
+    $('eTabla').innerHTML = '<thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + EX.items.slice(0, 400).map(x => '<tr' + (x.err.length ? ' style="color:#B00000"' : '') + '><td>' + x.n + '</td><td>' + esc(x.o || '⚠') + '</td><td>' + esc(((C.supervisores.find(s => s.c === x.cs) || {}).n || '⚠').split(' ').slice(0, 2).join(' ')) + '</td><td>' + esc(x.it) + '</td><td>' + esc(x.nis) + '</td><td>' + esc(x.med) +
+      '</td><td>' + fb(x.fp) + '</td><td>' + (tipo === 'VALIDACION' ? (x.lat ? '<a href="https://www.google.com/maps?q=' + x.lat + ',' + x.lng + '" target="_blank" rel="noopener">' + x.lat.toFixed(5) + ', ' + x.lng.toFixed(5) + '</a>' : '⚠') : esc(x.cli)) + '</td><td>' + esc(x.err.length ? '⚠ ' + x.err.join(', ') : x.tema) + '</td></tr>').join('') +
+      (EX.items.length > 400 ? '<tr><td colspan="9" style="color:var(--t2)">… y ' + (EX.items.length - 400) + ' filas más</td></tr>' : '') + '</tbody>';
+    $('eRev').classList.remove('oculto'); $('eCrear').disabled = !ok.length; $('eCrear').textContent = '✅ Crear ' + ok.length + ' asignaciones';
+  }
+  async function crearExcel(){
+    const ok = EX.items.filter(x => !x.err.length); if (!ok.length) return;
+    $('eCrear').disabled = true; let hechas = 0;
+    try {
+      for (let i = 0; i < ok.length; i += 400) { $('eCrear').textContent = '⏳ Creando ' + Math.min(i + 400, ok.length) + ' de ' + ok.length + '…';
+        const r = await api('crear', [PIN, ok.slice(i, i + 400).map(x => ({ t: x.t, cs: x.cs, o: x.o, fp: x.fp, fl: x.fl, med: x.med, nis: x.nis, it: x.it, tv: x.tv, tema: x.tema, cli: x.cli, lat: x.lat, lng: x.lng })), $('eLote').value]); hechas += r.n; }
+      toast('✓ ' + hechas + ' asignaciones creadas', 5000); EX = null; $('eRev').classList.add('oculto'); cargar();
+    } catch (e) { toast('⚠ ' + e.message + (hechas ? ' (ya se crearon ' + hechas + ')' : ''), 8000); }
+    finally { $('eCrear').disabled = false; }
+  }
+
+  if (PIN) api('loginCoord', [PIN]).then(iniciar).catch(() => sessionStorage.removeItem('cr_pin'));
+</script>
+</body>
+</html>
