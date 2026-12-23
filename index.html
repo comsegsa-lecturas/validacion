@@ -224,8 +224,19 @@
   $('salir').onclick = () => { if (!confirm('¿Salir de la app?')) return; LS.set('vc_pin', ''); LS.set('vc_agenda', null); location.reload(); };
   function entrar(){
     $('login').classList.add('oculto'); $('app').classList.remove('oculto'); $('tabs').classList.remove('oculto'); $('salir').classList.remove('oculto');
-    if (D) pintar(); cargar(); enviarCola(); vigilarGps();
+    if (D) pintar(); cargar(); enviarCola(); vigilarGps(); usoIniciar();
   }
+  /* Registro de uso (auditoría): entrada, aviso cada 2 minutos con la app a la vista y salida */
+  const USO = { sid: '', ult: 0, t: null };
+  const dispo = () => { const u = navigator.userAgent; return (/Android/i.test(u) ? 'Android' : /iPhone|iPad/i.test(u) ? 'iPhone/iPad' : /Windows/i.test(u) ? 'Windows' : 'Otro') + (window.matchMedia('(display-mode: standalone)').matches ? ' · app instalada' : ' · navegador'); };
+  const usoEnviar = ev => { if (!S || !USO.sid || !navigator.onLine) return; api('sesion', ['VALIDACION', [S.cod, S.pin], USO.sid, ev, ev === 'inicio' ? dispo() : '']).catch(() => {}); };
+  function usoIniciar(){
+    USO.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); USO.ult = Date.now(); usoEnviar('inicio');
+    clearInterval(USO.t); USO.t = setInterval(() => { if (document.visibilityState === 'visible') { USO.ult = Date.now(); usoEnviar('ping'); } }, 120000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!USO.sid || !S) return;
+    if (document.visibilityState === 'visible') { if (Date.now() - USO.ult > 30 * 60000) usoIniciar(); else { USO.ult = Date.now(); usoEnviar('ping'); } }
+    else { try { navigator.sendBeacon(API_URL, JSON.stringify({ accion: 'sesion', args: ['VALIDACION', [S.cod, S.pin], USO.sid, 'fin', ''] })); } catch (e) {} } });
   function cargar(aviso){
     $('act').textContent = '⏳'; $('app').classList.add('cargando');
     return api('agenda', [S.cod, S.pin]).then(d => { D = d; D.cargado = Date.now(); LS.set('vc_agenda', d); pintar(); if (aviso) toast('✓ Agenda actualizada'); })

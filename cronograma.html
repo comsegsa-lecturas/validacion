@@ -76,6 +76,20 @@
   .nb{display:inline-block;background:var(--rojo);color:#fff;border-radius:10px;min-width:20px;padding:0 6px;font-size:12px;line-height:20px;margin-left:4px}
   .sol{border:1px solid #E6EAF2;border-radius:12px;padding:12px 14px;margin-bottom:10px}
   .sol h4{margin:0 0 4px;font-size:15px;color:var(--azul)}.sol .cam{background:#FFF7E6;border-radius:8px;padding:8px 10px;margin:8px 0;font-weight:700;color:#8A4B00;font-size:13.5px}
+  /* Línea de tiempo · Mi día */
+  .tl{position:relative;padding-top:16px;margin:0 16px}
+  .tl-eje{position:relative;height:14px;font-size:10px;color:var(--t2)}.tl-eje span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .tl-pista{position:relative;height:38px;background:#F2F4F8;border-radius:8px;margin-top:2px;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/15 - 1px),#E3E7EF calc(100%/15 - 1px),#E3E7EF calc(100%/15))}
+  .tl-ses{position:absolute;top:3px;height:8px;background:#C9D3EA;border-radius:4px}
+  .tl-jor{position:absolute;top:15px;height:16px;background:rgba(30,158,85,.16);border-radius:6px}
+  .tl-pt{position:absolute;top:16px;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);cursor:help}
+  table.lab.hor td{font-size:9.5px;line-height:1.15;min-width:34px;height:30px;font-weight:700}
+  .seg{display:inline-flex;background:#EEF3FF;border-radius:9px;padding:3px;gap:2px}.seg button{border:0;background:transparent;border-radius:7px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:800;color:var(--azul2);cursor:pointer}.seg button.on{background:var(--azul);color:#fff}
+  /* Auditoría */
+  .subtabs{display:flex;gap:4px;border-bottom:1px solid var(--borde);margin:0 0 14px;background:#fff;border-radius:12px 12px 0 0;padding:0 10px}
+  .subtabs button{border:0;background:none;padding:13px 14px;font:inherit;font-size:14px;font-weight:700;color:var(--t2);border-bottom:3px solid transparent;cursor:pointer}.subtabs button.on{color:var(--azul);border-bottom-color:var(--rojo)}
+  .barras-h{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:16px}.barras-h div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:10.5px;color:var(--t2)}
+  .barras-h i{display:block;width:100%;background:var(--azul2);border-radius:4px 4px 0 0;min-height:1px}.barras-h b{color:var(--azul);font-size:11px}
   table.lab{border-collapse:separate;border-spacing:2px;font-size:11.5px}
   table.lab th{font-weight:700;color:var(--t2);text-align:center;padding:2px 0;min-width:24px}table.lab th.n{text-align:left;min-width:180px}
   table.lab td{text-align:center;border-radius:5px;height:26px;cursor:pointer;font-weight:700}
@@ -119,7 +133,7 @@
     </div>
     <div class="tabs" id="tabs">
       <button type="button" data-v="res" class="on">📊 Resumen</button><button type="button" data-v="cal">📅 Calendario</button>
-      <button type="button" data-v="asi">➕ Asignar</button><button type="button" data-v="exc">📤 Cargar Excel</button><button type="button" data-v="det">📋 Detalle</button><button type="button" data-v="eva">⭐ Evaluación</button><button type="button" data-v="aut" id="tAut">🔔 Autorizaciones <span class="nb oculto" id="nbAut"></span></button>
+      <button type="button" data-v="asi">➕ Asignar</button><button type="button" data-v="exc">📤 Cargar Excel</button><button type="button" data-v="det">📋 Detalle</button><button type="button" data-v="eva">⭐ Evaluación</button><button type="button" data-v="aud" id="tAud" class="oculto">🕵️ Auditoría de uso</button><button type="button" data-v="aut" id="tAut">🔔 Autorizaciones <span class="nb oculto" id="nbAut"></span></button>
     </div>
 
     <!-- RESUMEN -->
@@ -132,14 +146,16 @@
         <div class="kpi" data-e="OTRO"><b id="kOtro" style="color:#1757ac">–</b><span>Hechas por otra persona</span></div>
         <div class="kpi" data-e=""><b id="kPct">–</b><span>Cumplimiento</span></div>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><button class="btn" type="button" id="btnPdf" style="background:#B00000">📄 PDF de seguimiento para gerencia</button></div>
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><button class="btn verde" type="button" id="btnXls" style="margin-right:8px">📊 Excel del cronograma</button><button class="btn" type="button" id="btnPdf" style="background:#B00000">📄 PDF de seguimiento para gerencia</button></div>
       <div id="avisos"></div>
       <div class="card"><h2>Cumplimiento por supervisor</h2>
         <div class="ley"><span><i style="background:var(--c-ok)"></i>Cumplida</span><span><i style="background:var(--c-tarde)"></i>Cumplida tarde</span><span><i style="background:var(--c-otro)"></i>Hecha por otra persona</span><span><i style="background:var(--c-pend)"></i>Pendiente</span><span><i style="background:var(--c-venc)"></i>Vencida</span></div>
         <div class="tw" style="max-height:none"><table class="t" id="tSup"></table></div></div>
       <div class="card"><h2>Por tipo de actividad</h2><div class="tw" style="max-height:none"><table class="t" id="tTipo"></table></div></div>
       <div class="card"><h2>📆 Labores diarias de los supervisores</h2>
-        <p style="font-size:12.5px;color:var(--t2);margin:-4px 0 8px">Registros de cada día, asignados o no: pruebas de alcohol que aplicó, caminatas, puntos de encuentro, validaciones en campo y otras actividades. <b style="color:#B00000">Rojo</b> = día hábil sin ningún registro. Toca un día para ver el detalle.</p>
+        <p style="font-size:12.5px;color:var(--t2);margin:-4px 0 8px">Registros de cada día, asignados o no: pruebas de alcohol que aplicó, caminatas, puntos de encuentro, validaciones en campo y otras actividades. <b style="color:#B00000">Rojo</b> = día hábil sin ningún registro. Toca un día para ver el detalle: a quién le hizo cada prueba, a qué hora y su línea de tiempo del día.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><div class="seg" id="labModo"><button type="button" data-m="n" class="on">Cantidad de registros</button><button type="button" data-m="h">Horario (primer y último registro)</button></div>
+          <button class="btn sec peq" type="button" id="labPdf">📄 PDF de horarios del mes</button></div>
         <div class="tw" style="max-height:none" id="lab"><div class="sub">⏳ Cargando…</div></div></div>
     </section>
 
@@ -245,6 +261,15 @@
     </section>
 
     <!-- DETALLE -->
+    <section id="vAud" class="oculto">
+      <div class="subtabs" id="audTabs"><button type="button" data-a="co" class="on">1. Coordinadores</button><button type="button" data-a="su">2. Supervisores</button></div>
+      <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <div style="flex:1;min-width:220px"><label class="lb" for="audPers">Persona</label><select id="audPers"></select></div>
+        <button class="btn" type="button" id="audPdf" style="background:#B00000">📄 PDF</button><button class="btn verde" type="button" id="audXls">📊 Excel</button>
+        <p style="flex-basis:100%;margin:0;font-size:12px;color:var(--t2)">Solo tú ves esta pestaña. Usa el mes y la región de arriba. Los ingresos se registran desde que se instala esta versión; la salida es el último aviso de actividad (la página avisa cada 2 minutos mientras está abierta).</p>
+      </div>
+      <div id="audCont"></div>
+    </section>
     <section id="vDet" class="oculto">
       <div class="card">
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
@@ -298,7 +323,8 @@
     $('fEst').innerHTML = '<option value="">Todos</option><option value="HECHAS">Cumplidas (todas)</option>' + Object.keys(EST).map(e => '<option value="' + e + '">' + EST[e][1] + '</option>').join('');
     $('tAut').firstChild.textContent = C.coord.aut ? '🔔 Autorizaciones ' : '📨 Mis solicitudes ';
     llenarSup(); prepAsignar(); prepExcel();
-    cargar();
+    $('tAud').classList.toggle('oculto', !C.coord.jefe);
+    cargar(); usoIniciar(); setTimeout(cumple, 900);
   }
   function llenarSup(){
     const r = $('fReg').value, v = $('fSup').value, L = C.supervisores.filter(s => !r || s.r === r);
@@ -310,8 +336,8 @@
   function cargar(aviso){
     const ym = $('fMes').value || C.hoy.slice(0, 7), [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));
     $('app').classList.add('cargando'); $('btnAct').textContent = '⏳ Cargando…';
-    EVA = null; if (VISTA === 'eva') cargarEva();
-    LAB = null; api('labores', [PIN, ym + '-01', fin]).then(l => { LAB = l; if (VISTA === 'res') pintarLab(); }).catch(e => { $('lab').innerHTML = '<div class="sub">⚠ ' + esc(e.message) + '</div>'; });
+    EVA = null; if (VISTA === 'eva') cargarEva(); AUD = null; if (VISTA === 'aud') cargarAud();
+    LAB = null; api('labores', [PIN, ym + '-01', fin]).then(l => { LAB = l; if (VISTA === 'res') pintarLab(); if (VISTA === 'aud' && AUD) pintarAud(); }).catch(e => { $('lab').innerHTML = '<div class="sub">⚠ ' + esc(e.message) + '</div>'; });
     return api('tablero', [PIN, ym + '-01', fin]).then(d => { T = d; $('nbAut').textContent = d.nSol || ''; $('nbAut').classList.toggle('oculto', !d.nSol); $('info').textContent = 'Actualizado a las ' + d.hora + ' · ' + d.asig.length + ' actividades programadas en el mes'; pintar(); if (aviso) toast('✓ Actualizado'); })
       .catch(e => { if (/PIN/.test(e.message)) { sessionStorage.removeItem('cr_pin'); location.reload(); } toast('⚠ ' + e.message, 6000); })
       .finally(() => { $('app').classList.remove('cargando'); $('btnAct').textContent = '🔄 Actualizar'; });
@@ -324,8 +350,8 @@
   }
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => ver(b.dataset.v));
   function ver(v){ VISTA = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    ['res', 'cal', 'asi', 'exc', 'det', 'aut', 'eva'].forEach(x => $('v' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v)); if (v === 'aut') cargarSol(); if (v === 'eva' && !EVA) cargarEva(); pintar(); }
-  function pintar(){ if (!T) return; if (VISTA === 'eva') pintarEva(); if (VISTA === 'res') { pintarRes(); pintarLab(); } if (VISTA === 'cal') pintarCal(); if (VISTA === 'det') pintarDet(); }
+    ['res', 'cal', 'asi', 'exc', 'det', 'aut', 'eva', 'aud'].forEach(x => $('v' + x.charAt(0).toUpperCase() + x.slice(1)).classList.toggle('oculto', x !== v)); if (v === 'aut') cargarSol(); if (v === 'eva' && !EVA) cargarEva(); if (v === 'aud') { if (AUD) pintarAud(); else cargarAud(); } pintar(); }
+  function pintar(){ if (!T) return; if (VISTA === 'aud' && AUD) pintarAud(); if (VISTA === 'eva') pintarEva(); if (VISTA === 'res') { pintarRes(); pintarLab(); } if (VISTA === 'cal') pintarCal(); if (VISTA === 'det') pintarDet(); }
   document.querySelectorAll('#vRes .kpi').forEach(k => k.onclick = () => { $('fEst').value = k.dataset.e; ver('det'); });
 
   /* ---------- Resumen ---------- */
@@ -573,7 +599,7 @@
   }
 
   /* ---------- Labores diarias ---------- */
-  const LTIP = { a: ['🧪', 'Pruebas de alcohol'], c: ['🚶', 'Caminatas'], m: ['🏍️', 'Revisiones de moto'], p: ['🤝', 'Puntos de encuentro'], v: ['📍', 'Validaciones'], o: ['📌', 'Otras y errores'] };
+  const LTIP = { a: ['🧪', 'Pruebas de alcohol'], c: ['🚶', 'Caminatas'], m: ['🏍️', 'Revisiones de moto'], p: ['🤝', 'Puntos de encuentro'], v: ['⚡', 'Validaciones'], o: ['📌', 'Otras y errores'] };
   function datosLab(){
     if (!LAB) return null;
     const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), nd = new Date(y, m, 0).getDate(), dias = [];
@@ -589,19 +615,16 @@
   function pintarLab(){
     const D = datosLab(); if (!D) { $('lab').innerHTML = '<div class="sub">⏳ Cargando…</div>'; return; }
     const sumD = r => r ? r.a + r.c + (r.m || 0) + r.p + r.v + r.o : 0;
-    $('lab').innerHTML = '<table class="lab"><thead><tr><th class="n">Supervisor</th>' + D.dias.map(x => '<th' + (x.dom ? ' style="color:#C0C6D4"' : '') + '>' + x.d + '<br><span style="font-weight:600">' + 'DLMMJVS'[new Date(x.f + 'T12:00').getDay()] + '</span></th>').join('') + '<th>Días con registro</th><th>Hábiles sin registro</th><th>Total</th></tr></thead><tbody>' +
+    $('lab').innerHTML = '<table class="lab' + (LAB_MODO === 'h' ? ' hor' : '') + '"><thead><tr><th class="n">Supervisor</th>' + D.dias.map(x => '<th' + (x.dom ? ' style="color:#C0C6D4"' : '') + '>' + x.d + '<br><span style="font-weight:600">' + 'DLMMJVS'[new Date(x.f + 'T12:00').getDay()] + '</span></th>').join('') + '<th>Días con registro</th><th>Hábiles sin registro</th><th>Total</th></tr></thead><tbody>' +
       D.sups.map(x => '<tr><td class="n">' + esc(x.s.n) + '<br><small style="color:var(--t2)">' + esc(x.s.ofs.join(', ')) + '</small></td>' + D.dias.map(d => { const r = x.reg[d.f], n = sumD(r);
-        const cls = d.fut ? 'fut' : n >= 3 ? 'si' : n ? 'si2' : d.dom ? 'dom' : 'no';
-        return '<td class="' + cls + '" data-s="' + x.s.c + '" data-f="' + d.f + '" title="' + esc(fb(d.f)) + ': ' + n + ' registros">' + (n || (d.fut || d.dom ? '' : '0')) + '</td>'; }).join('') +
+        const cls = d.fut ? 'fut' : n >= 3 ? 'si' : n ? 'si2' : d.dom ? 'dom' : 'no', z = LAB_MODO === 'h' && n ? horarioDia(x.s.c, d.f) : null;
+        return '<td class="' + cls + '" data-s="' + x.s.c + '" data-f="' + d.f + '" title="' + esc(fb(d.f)) + ': ' + n + ' registros' + (z ? ' · de ' + hTxt(z.ini) + ' a ' + hTxt(z.fin) : '') + '">' + (z ? hTxt(z.ini) + '<br>' + hTxt(z.fin) : (n || (d.fut || d.dom ? '' : '0'))) + '</td>'; }).join('') +
         '<td class="tot">' + x.conReg + ' / ' + x.hab + '</td><td class="tot" style="color:' + (x.sinReg ? '#B00000' : '#0B6B3D') + '">' + x.sinReg + '</td><td class="tot">' + x.total + '</td></tr>').join('') + '</tbody></table>';
-    $('lab').querySelectorAll('td[data-f]').forEach(td => td.onclick = () => { if (td.classList.contains('fut')) return;
-      const x = D.sups.find(z => z.s.c === td.dataset.s), r = x.reg[td.dataset.f];
-      $('mHoja').innerHTML = '<h3>' + esc(x.s.n) + '</h3><div class="sub">' + esc(fb(td.dataset.f)) + ' · ' + new Date(td.dataset.f + 'T12:00').toLocaleDateString('es-GT', { weekday: 'long' }) + '</div>' +
-        (r ? '<table class="t">' + Object.keys(LTIP).filter(k => r[k]).map(k => '<tr><td>' + LTIP[k][0] + ' ' + LTIP[k][1] + '</td><td style="text-align:right;font-weight:800">' + r[k] + '</td></tr>').join('') + '</table>'
-           : '<div class="aviso r" style="cursor:default">Sin ningún registro este día (pruebas de alcohol, caminatas, puntos de encuentro ni validaciones).</div>') +
-        '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
-      $('modal').style.display = 'flex'; $('mX').onclick = cerrarM; });
+    $('lab').querySelectorAll('td[data-f]').forEach(td => td.onclick = () => { if (td.classList.contains('fut')) return; miDia(td.dataset.s, td.dataset.f); });
   }
+  document.querySelectorAll('#labModo button').forEach(b => b.onclick = () => { LAB_MODO = b.dataset.m; document.querySelectorAll('#labModo button').forEach(x => x.classList.toggle('on', x === b)); pintarLab(); });
+  $('labPdf').onclick = () => pdfHorarios();
+  $('btnXls').onclick = () => excelCrono();
 
   /* ---------- PDF de seguimiento para gerencia ---------- */
   function libsPdf(){
@@ -856,15 +879,8 @@
     pintarDet.L = L;
   }
   function libXlsx(){ if (window.XLSX) return Promise.resolve(); return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el lector de Excel')); document.head.appendChild(s); }); }
-  $('dExcel').onclick = async () => {
-    try { await libXlsx(); } catch (e) { return toast('⚠ ' + e.message); }
-    const L = pintarDet.L || [];
-    const filas = L.map(a => ({ 'ID': a.id, 'Actividad': TIPO[a.t][1], 'Región': a.r, 'Oficina': a.o, 'Supervisor': a.sn, 'Código supervisor': a.cs, 'Lector': a.ln, 'Código lector': a.lc,
-      'Tema / instrucciones': a.tema, 'Tipo de validación': a.tv, 'Itinerario': a.it, 'NIS': a.nis, 'Medidor': a.med, 'Cliente': a.cli, 'Programada': fb(a.fp), 'Fecha límite': fb(a.fl),
-      'Estado': (EST[a.est] || [])[1], 'Fecha realizada': a.ev ? fb(a.ev.f) + (a.ev.h ? ' ' + a.ev.h : '') : '', 'Realizada por': a.ev ? a.ev.por : '', 'Detalle': a.ev ? a.ev.det : a.info || '', 'Lote': a.lote, 'Creada por': a.cp }));
-    const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = Object.keys(filas[0] || { a: 1 }).map(() => ({ wch: 18 }));
-    XLSX.utils.book_append_sheet(wb, ws, 'Actividades'); XLSX.writeFile(wb, 'Cronograma_Supervisores_' + $('fMes').value + '.xlsx');
-  };
+  $('dExcel').onclick = () => excelCrono();
+
 
   /* ---------- Asignar ---------- */
   let AT = '', SELEC = new Set();
@@ -1070,6 +1086,442 @@
     } catch (e) { toast('⚠ ' + e.message + (hechas ? ' (ya se crearon ' + hechas + ')' : ''), 8000); }
     finally { $('eCrear').disabled = false; }
   }
+
+
+  /* =====================================================================
+     EXTRAS: Mi día del supervisor · Excel del cronograma · Cumpleaños ·
+     Registro de uso (sesiones) · Auditoría de uso (solo Jefe de Operaciones)
+     ===================================================================== */
+  const COL_LT = { a: '#0B2F8F', c: '#1E9E55', m: '#D97A00', p: '#7C3AED', v: '#E6A700', o: '#5A6478' };
+  const hm = h => { const m = String(h || '').match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+  const hTxt = m => m == null ? '—' : Math.floor(m / 60) + ':' + String(Math.round(m % 60)).padStart(2, '0');
+  const durTxt = m => m == null ? '—' : m < 60 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0') + ' min';
+  const diaLargo = f => new Date(f + 'T12:00').toLocaleDateString('es-GT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const txtPdf = s => String(s == null ? '' : s).replace(/[–—]/g, '-').replace(/≥/g, '>=').replace(/[“”]/g, '"').replace(/→/g, '->').replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '').replace(/[ \t]+/g, ' ').trim();
+  let LAB_MODO = 'n';
+
+  /* ---------- Registros de un supervisor en un día (ordenados por hora) ---------- */
+  function registrosDia(c, f){
+    const L = (LAB && LAB.det && LAB.det[c] && LAB.det[c][f]) || [];
+    return L.map(r => ({ h: r[0], m: hm(r[0]), k: r[1], q: r[2], d: r[3], u: r[4] }));
+  }
+  function horarioDia(c, f){
+    const ms = registrosDia(c, f).map(r => r.m).filter(x => x != null);
+    return ms.length ? { ini: Math.min(...ms), fin: Math.max(...ms), n: ms.length } : null;
+  }
+  function analizarDia(c, f){
+    const R = registrosDia(c, f), con = R.filter(r => r.m != null).sort((a, b) => a.m - b.m);
+    let gap = 0, gapI = null;
+    con.forEach((r, i) => { if (i && r.m - con[i - 1].m > gap) { gap = r.m - con[i - 1].m; gapI = [con[i - 1].m, r.m]; } });
+    const ini = con.length ? con[0].m : null, fin = con.length ? con[con.length - 1].m : null;
+    const porT = {}; R.forEach(r => porT[r.k] = (porT[r.k] || 0) + 1);
+    return { R, con, ini, fin, span: ini != null ? fin - ini : null, gap: con.length > 1 ? gap : null, gapI, porT };
+  }
+
+  /* ---------- Línea de tiempo (HTML) ---------- */
+  function lineaTiempo(A, ses){
+    let h0 = 5 * 60, h1 = 20 * 60;
+    if (A.ini != null) { h0 = Math.min(h0, Math.floor(A.ini / 60) * 60); h1 = Math.max(h1, Math.ceil(A.fin / 60) * 60); }
+    (ses || []).forEach(s => { if (s.a != null) h0 = Math.min(h0, Math.floor(s.a / 60) * 60); if (s.b != null) h1 = Math.max(h1, Math.ceil(s.b / 60) * 60); });
+    const pos = m => ((m - h0) * 100 / (h1 - h0)).toFixed(2) + '%';
+    let h = '<div class="tl"><div class="tl-eje">';
+    for (let x = h0; x <= h1; x += 60) h += '<span style="left:' + pos(x) + '">' + (x / 60) + ':00</span>';
+    h += '</div><div class="tl-pista">';
+    (ses || []).forEach(s => { if (s.a == null) return; h += '<i class="tl-ses" style="left:' + pos(s.a) + ';width:calc(' + pos(Math.max(s.b, s.a + 4)) + ' - ' + pos(s.a) + ')" title="Conectado a la app: ' + hTxt(s.a) + ' a ' + hTxt(s.b) + '"></i>'; });
+    if (A.ini != null) h += '<i class="tl-jor" style="left:' + pos(A.ini) + ';width:calc(' + pos(A.fin) + ' - ' + pos(A.ini) + ')"></i>';
+    A.con.forEach(r => { h += '<b class="tl-pt" style="left:' + pos(r.m) + ';background:' + COL_LT[r.k] + '" title="' + esc(r.h + ' · ' + LTIP[r.k][1] + ' · ' + r.q) + '"></b>'; });
+    h += '</div></div><div class="ley" style="margin-top:6px">' + Object.keys(LTIP).filter(k => A.porT[k]).map(k => '<span><i style="background:' + COL_LT[k] + '"></i>' + LTIP[k][1] + ' (' + A.porT[k] + ')</span>').join('') +
+      ((ses || []).length ? '<span><i style="background:#C9D3EA"></i>Conectado a la app</span>' : '') + '</div>';
+    return h;
+  }
+
+  /* ---------- Mi día (detalle de un día de un supervisor) ---------- */
+  function miDia(c, f, ses){
+    const s = C.supervisores.find(x => x.c === c) || { n: c, ofs: [] }, A = analizarDia(c, f);
+    const ym = $('fMes').value, prev = sumar(f, -1), next = sumar(f, 1);
+    const kp = (v, t, col) => '<div class="kpi" style="cursor:default;padding:9px 6px"><b style="font-size:19px;color:' + (col || 'var(--azul2)') + '">' + v + '</b><span>' + t + '</span></div>';
+    let h = '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap"><div><h3>' + esc(s.n) + '</h3><div class="sub" style="text-transform:capitalize">' + esc(diaLargo(f)) + ' · ' + esc((s.ofs || []).join(', ')) + '</div></div>' +
+      '<div style="display:flex;gap:6px"><button class="btn sec peq" type="button" id="dPrev"' + (prev.slice(0, 7) !== ym ? ' disabled' : '') + '>◀ Día anterior</button><button class="btn sec peq" type="button" id="dNext"' + (next.slice(0, 7) !== ym || next > LAB.hoy ? ' disabled' : '') + '>Día siguiente ▶</button></div></div>';
+    h += '<div class="kpis" style="grid-template-columns:repeat(5,1fr);margin-bottom:10px">' + kp(hTxt(A.ini), 'Primer registro', 'var(--verde)') + kp(hTxt(A.fin), 'Último registro', 'var(--azul2)') +
+      kp(durTxt(A.span), 'Entre el primero y el último') + kp(A.R.length, 'Registros del día') + kp(durTxt(A.gap), 'Mayor tiempo sin registrar', A.gap > 180 ? 'var(--rojo)' : '#B37A00') + '</div>';
+    if (!A.R.length) h += '<div class="aviso r" style="cursor:default">Sin ningún registro este día.</div>';
+    else {
+      h += '<h2 style="margin-top:4px">Línea de tiempo del día</h2>' + lineaTiempo(A, ses);
+      if (A.gapI && A.gap > 120) h += '<div class="aviso a" style="cursor:default;margin-top:8px">⏱️ No registró nada entre las <b>' + hTxt(A.gapI[0]) + '</b> y las <b>' + hTxt(A.gapI[1]) + '</b> (' + durTxt(A.gap) + ').</div>';
+      let ant = null;
+      h += '<h2 style="margin-top:12px">Lo que hizo, en orden</h2><div class="tw" style="max-height:46vh"><table class="t"><tr><th>Hora</th><th>Actividad</th><th>A quién / dónde</th><th>Detalle</th><th>Desde el anterior</th><th>Evidencia</th></tr>' +
+        A.R.slice().sort((a, b) => (a.m ?? 1e9) - (b.m ?? 1e9)).map(r => { const dif = r.m != null && ant != null ? r.m - ant : null; if (r.m != null) ant = r.m;
+          return '<tr><td style="font-weight:800;white-space:nowrap">' + esc(r.h || 'Sin hora') + '</td><td style="white-space:nowrap"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + COL_LT[r.k] + ';margin-right:6px"></i>' + LTIP[r.k][0] + ' ' + LTIP[r.k][1] + '</td><td>' + esc(r.q) + '</td><td>' + esc(r.d) + '</td><td style="white-space:nowrap;color:' + (dif > 120 ? '#B00000' : 'var(--t2)') + '">' + (dif == null ? '' : '+' + durTxt(dif)) + '</td><td>' + (/^https?:/.test(r.u) ? '<a href="' + esc(r.u) + '" target="_blank" rel="noopener">Ver</a>' : '') + '</td></tr>'; }).join('') + '</table></div>';
+      h += '<p class="sub" style="margin-top:6px;font-size:11.5px">La hora de las caminatas es la hora en que se envió el formulario. Las pruebas de alcohol usan la hora registrada en la prueba.</p>';
+    }
+    if (ses && ses.length) h += '<h2 style="margin-top:10px">Conexiones a la app Validación en Campo</h2><table class="t"><tr><th>Entró</th><th>Último aviso</th><th>Tiempo</th><th>Dispositivo</th></tr>' + ses.map(x => '<tr><td>' + hTxt(x.a) + '</td><td>' + hTxt(x.b) + '</td><td>' + durTxt(x.b - x.a) + '</td><td>' + esc(x.disp || '') + '</td></tr>').join('') + '</table>';
+    h += '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn" type="button" id="dPdf" style="flex:1;background:#B00000">📄 Descargar PDF de este día</button><button class="btn sec" type="button" id="mX" style="flex:1">Cerrar</button></div>';
+    $('mHoja').innerHTML = h; $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+    const sesDe = d => ses ? sesionesSup(c, d) : null;
+    $('dPrev').onclick = () => miDia(c, prev, sesDe(prev)); $('dNext').onclick = () => miDia(c, next, sesDe(next));
+    $('dPdf').onclick = async () => { try { await libsPdf(); pdfMiDia(s, f, A, ses); } catch (e) { toast('⚠ ' + e.message, 5000); } };
+  }
+
+  /* ---------- PDF de un día ---------- */
+  function encPdf(doc, W, tit, sub){
+    doc.setFillColor(0, 31, 110); doc.rect(0, 0, W, 22, 'F'); doc.setFillColor(230, 0, 0); doc.rect(0, 22, W, 1.1, 'F');
+    try { const img = document.querySelector('header img'); if (img) { doc.setFillColor(255, 255, 255); doc.roundedRect(10, 3.5, 15, 15, 2, 2, 'F'); doc.addImage(img.src, 'PNG', 11, 4.5, 13, 13); } } catch (e) {}
+    doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(txtPdf(tit), 29, 11);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.text(txtPdf(sub), 29, 17);
+  }
+  function piePdf(doc, W, H, txt){
+    const n = doc.getNumberOfPages();
+    for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(106, 116, 144);
+      doc.text(txtPdf(txt || 'COMSEGSA Lecturas · Cronograma de Supervisores · Elaborado por Jefatura de Operaciones'), 10, H - 6); doc.text('Página ' + i + ' de ' + n, W - 10, H - 6, { align: 'right' }); }
+  }
+  const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  function pdfMiDia(s, f, A, ses){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = 210, H = 297, M = 12;
+    const gen = new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' });
+    encPdf(doc, W, 'Mi día · ' + s.n, diaLargo(f) + ' · ' + (s.ofs || []).join(', ') + ' · Generado: ' + gen);
+    let y = 31; const K = [[hTxt(A.ini), 'Primer registro'], [hTxt(A.fin), 'Último registro'], [durTxt(A.span), 'Entre primero y último'], [String(A.R.length), 'Registros'], [durTxt(A.gap), 'Mayor tiempo sin registrar']];
+    const kw = (W - 2 * M - 4 * 3) / 5;
+    K.forEach((k, i) => { const x = M + i * (kw + 3); doc.setFillColor(247, 249, 252); doc.setDrawColor(213, 219, 231); doc.roundedRect(x, y, kw, 17, 1.5, 1.5, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(12.5); doc.setTextColor(11, 47, 143); doc.text(txtPdf(k[0]), x + kw / 2, y + 8, { align: 'center' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(6.8); doc.setTextColor(106, 116, 144); doc.text(txtPdf(k[1]), x + kw / 2, y + 13.5, { align: 'center' }); });
+    y += 25;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(0, 31, 110); doc.text('Línea de tiempo del día', M, y); y += 5;
+    let h0 = 5 * 60, h1 = 20 * 60; if (A.ini != null) { h0 = Math.min(h0, Math.floor(A.ini / 60) * 60); h1 = Math.max(h1, Math.ceil(A.fin / 60) * 60); }
+    const X = m => M + (m - h0) * (W - 2 * M) / (h1 - h0);
+    doc.setFontSize(6.5); doc.setFont('helvetica', 'normal'); doc.setTextColor(106, 116, 144);
+    for (let x = h0; x <= h1; x += 60) { doc.text((x / 60) + ':00', X(x), y, { align: 'center' }); doc.setDrawColor(230, 234, 242); doc.line(X(x), y + 1.5, X(x), y + 15); }
+    doc.setFillColor(242, 244, 248); doc.rect(M, y + 4, W - 2 * M, 9, 'F');
+    (ses || []).forEach(z => { if (z.a == null) return; doc.setFillColor(201, 211, 234); doc.rect(X(z.a), y + 4, Math.max(1, X(z.b) - X(z.a)), 2.4, 'F'); });
+    if (A.ini != null) { doc.setFillColor(220, 238, 227); doc.rect(X(A.ini), y + 6.6, Math.max(0.8, X(A.fin) - X(A.ini)), 4, 'F'); }
+    A.con.forEach(r => { doc.setFillColor(...hexRgb(COL_LT[r.k])); doc.circle(X(r.m), y + 8.6, 1.3, 'F'); });
+    y += 19; let lx = M; doc.setFontSize(7.2);
+    Object.keys(LTIP).filter(k => A.porT[k]).forEach(k => { doc.setFillColor(...hexRgb(COL_LT[k])); doc.circle(lx + 1.2, y - 1, 1.2, 'F'); doc.setTextColor(26, 34, 56); const t = txtPdf(LTIP[k][1] + ' (' + A.porT[k] + ')'); doc.text(t, lx + 3.5, y); lx += doc.getTextWidth(t) + 9; });
+    if ((ses || []).length) { doc.setFillColor(201, 211, 234); doc.rect(lx, y - 2.2, 3, 2.4, 'F'); doc.text('Conectado a la app', lx + 4.5, y); }
+    y += 6;
+    let ant = null;
+    const filas = A.R.slice().sort((a, b) => (a.m ?? 1e9) - (b.m ?? 1e9)).map(r => { const d = r.m != null && ant != null ? r.m - ant : null; if (r.m != null) ant = r.m;
+      return [r.h || 'Sin hora', txtPdf(LTIP[r.k][1]), txtPdf(r.q), txtPdf(r.d), d == null ? '' : '+' + durTxt(d), /^https?:/.test(r.u) ? 'Ver' : '', r.u, r.k, d]; });
+    doc.autoTable({ startY: y, margin: { left: M, right: M, top: 30, bottom: 14 }, theme: 'grid', head: [['Hora', 'Actividad', 'A quién / dónde', 'Detalle', 'Desde el anterior', 'Evid.']], body: filas.map(r => r.slice(0, 6)),
+      styles: { fontSize: 7.6, cellPadding: 1.4, lineColor: [227, 231, 239], lineWidth: 0.2, textColor: [26, 34, 56] }, headStyles: { fillColor: [0, 31, 110], textColor: 255, fontStyle: 'bold' },
+      columnStyles: { 0: { cellWidth: 13, fontStyle: 'bold' }, 1: { cellWidth: 30 }, 4: { cellWidth: 20 }, 5: { cellWidth: 10, textColor: [11, 47, 143] } },
+      didParseCell: d => { if (d.section !== 'body') return; const r = filas[d.row.index]; if (d.column.index === 1) d.cell.styles.textColor = hexRgb(COL_LT[r[7]]); if (d.column.index === 4 && r[8] > 120) d.cell.styles.textColor = [176, 0, 0]; },
+      didDrawCell: d => { if (d.section === 'body' && d.column.index === 5 && filas[d.row.index][6] && /^https?:/.test(filas[d.row.index][6])) doc.link(d.cell.x, d.cell.y, d.cell.width, d.cell.height, { url: filas[d.row.index][6] }); } });
+    if (!filas.length) { doc.setFontSize(10); doc.setTextColor(176, 0, 0); doc.text('Sin ningún registro este día.', M, y + 4); }
+    piePdf(doc, W, H);
+    doc.save('Mi_dia_' + s.n.split(' ').slice(0, 2).join('_') + '_' + f + '.pdf');
+  }
+
+  /* ---------- PDF de horarios del mes (primer y último registro de cada día) ---------- */
+  async function pdfHorarios(){
+    if (!LAB) return toast('⏳ Espera a que carguen las labores');
+    try { await libsPdf(); } catch (e) { return toast('⚠ ' + e.message); }
+    const D = datosLab(), { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, H = 210;
+    encPdf(doc, W, 'Horario de labores de los supervisores · ' + $('fMes').value, 'Primer y último registro de cada día · Región: ' + ($('fReg').value || 'Todas') + ' · Generado: ' + new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' }));
+    const cuerpo = D.sups.map(x => { const filas = D.dias.map(d => { const z = horarioDia(x.s.c, d.f); return d.fut ? '' : z ? hTxt(z.ini) + '\n' + hTxt(z.fin) : d.dom ? '' : 'Sin\nreg.'; });
+      const hs = D.dias.map(d => horarioDia(x.s.c, d.f)).filter(Boolean), pr = k => hs.length ? hTxt(hs.reduce((a, z) => a + z[k], 0) / hs.length) : '—';
+      return [x.s.n].concat(filas, [pr('ini'), pr('fin')]); });
+    doc.autoTable({ startY: 28, margin: { left: 8, right: 8, top: 28, bottom: 13 }, theme: 'grid', head: [['Supervisor'].concat(D.dias.map(d => d.d + '\n' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()]), ['Prom.\ninicio', 'Prom.\nfin'])],
+      body: cuerpo, styles: { fontSize: 5.6, cellPadding: 0.6, halign: 'center', valign: 'middle', lineColor: [227, 231, 239], lineWidth: 0.2 }, headStyles: { fillColor: [0, 31, 110], textColor: 255, fontSize: 5.8 },
+      columnStyles: { 0: { cellWidth: 34, halign: 'left', fontStyle: 'bold', fontSize: 6.5 } },
+      didParseCell: d => { if (d.section !== 'body' || d.column.index === 0) return; const t = String(d.cell.raw || '');
+        if (/^Sin/.test(t)) { d.cell.styles.fillColor = [248, 220, 220]; d.cell.styles.textColor = [176, 0, 0]; } else if (t && d.column.index <= D.dias.length) d.cell.styles.fillColor = [220, 238, 227]; } });
+    doc.setFontSize(7.5); doc.setTextColor(106, 116, 144); doc.text('Arriba = hora del primer registro · abajo = hora del último. En rojo, días hábiles sin ningún registro.', 8, doc.lastAutoTable.finalY + 5);
+    piePdf(doc, W, H);
+    doc.save('Horarios_supervisores_' + $('fMes').value + '.pdf');
+  }
+
+  /* ---------- Excel con formato (xlsx-js-style) ---------- */
+  const XS = { tit: { font: { bold: true, sz: 15, color: { rgb: '001F6E' } } }, sub: { font: { sz: 10, color: { rgb: '6A7490' } } },
+    cab: { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: '001F6E' } }, alignment: { vertical: 'center', horizontal: 'center', wrapText: true }, border: { bottom: { style: 'thin', color: { rgb: 'E60000' } } } },
+    bor: { top: { style: 'thin', color: { rgb: 'E3E7EF' } }, bottom: { style: 'thin', color: { rgb: 'E3E7EF' } }, left: { style: 'thin', color: { rgb: 'E3E7EF' } }, right: { style: 'thin', color: { rgb: 'E3E7EF' } } } };
+  const EST_X = { CUMPLIDA: ['1E9E55', 'FFFFFF'], TARDE: ['7CC59A', '0B3D22'], OTRO: ['1757AC', 'FFFFFF'], PENDIENTE: ['F5C04A', '4A3500'], VENCIDA: ['D93636', 'FFFFFF'], CANCELADA: ['C9CED8', '1A2238'] };
+  const pctX = p => p == null ? { v: '—', t: 's' } : { v: p, t: 'n', z: '0%' };
+  const colPct = p => p == null ? null : p >= .9 ? '1E9E55' : p >= .7 ? 'D97A00' : 'D93636';
+  /* Arma una hoja: bloques = [{tit, cab:[...], filas:[[...]], estilo:(r,c,v)=>style}], anchos */
+  function hojaX(titulo, subt, bloques, anchos){
+    const ws = {}, merges = []; let r = 0, maxC = 1;
+    const put = (rr, cc, val, st) => { const ref = XLSX.utils.encode_cell({ r: rr, c: cc }); const cel = val && typeof val === 'object' && 'v' in val ? Object.assign({}, val) : { v: val == null ? '' : val, t: typeof val === 'number' ? 'n' : 's' }; if (st) cel.s = st; ws[ref] = cel; maxC = Math.max(maxC, cc + 1); };
+    put(r, 0, titulo, XS.tit); r++; (subt || []).forEach(t => { put(r, 0, t, XS.sub); r++; }); r++;
+    bloques.forEach(b => {
+      if (b.tit) { put(r, 0, b.tit, { font: { bold: true, sz: 12, color: { rgb: '0B2F8F' } } }); r++; }
+      if (b.kpis) { b.kpis.forEach((k, i) => { put(r, i, k[0], { font: { sz: 9, color: { rgb: '6A7490' } }, fill: { fgColor: { rgb: 'F2F4F8' } }, alignment: { horizontal: 'center', wrapText: true } });
+          put(r + 1, i, k[1], { font: { bold: true, sz: 16, color: { rgb: k[2] || '0B2F8F' } }, fill: { fgColor: { rgb: 'F2F4F8' } }, alignment: { horizontal: 'center' } }); }); r += 3; return; }
+      const r0 = r; b.cab.forEach((t, c) => put(r, c, t, XS.cab)); r++;
+      b.filas.forEach((f, i) => { f.forEach((v, c) => { const base = { border: XS.bor, alignment: { vertical: 'top', wrapText: !!(b.envolver && b.envolver[c]) }, fill: i % 2 ? { fgColor: { rgb: 'F9FAFC' } } : undefined };
+        const extra = b.estilo ? b.estilo(i, c, v, f) : null; put(r, c, v, Object.assign(base, extra || {})); }); r++; });
+      if (b.filtro !== false && b.filas.length) ws['!autofilter'] = ws['!autofilter'] || { ref: XLSX.utils.encode_range({ r: r0, c: 0 }, { r: r - 1, c: b.cab.length - 1 }) };
+      r++;
+    });
+    ws['!ref'] = XLSX.utils.encode_range({ r: 0, c: 0 }, { r: Math.max(r - 1, 0), c: maxC - 1 });
+    ws['!cols'] = (anchos || []).map(w => ({ wch: w }));
+    if (merges.length) ws['!merges'] = merges;
+    return ws;
+  }
+  function libXlsxStyle(){ if (window.XLSX && window.XLSX.__estilos) return Promise.resolve();
+    return new Promise((ok, mal) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+      s.onload = () => { window.XLSX.__estilos = 1; ok(); }; s.onerror = () => mal(new Error('No se pudo cargar el generador de Excel')); document.head.appendChild(s); }); }
+
+  function filtrosTxt(){
+    const t = id => { const e = $(id); return e.options[e.selectedIndex] ? e.options[e.selectedIndex].text.replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/, '') : ''; };
+    return 'Filtros: Mes ' + $('fMes').value + ' · Región: ' + ($('fReg').value || 'Todas') + ' · Supervisor: ' + t('fSup') + ' · Actividad: ' + t('fTipo') + ' · Estado: ' + t('fEst');
+  }
+  async function excelCrono(){
+    if (!T) return;
+    try { await libXlsxStyle(); } catch (e) { return toast('⚠ ' + e.message); }
+    const q = VISTA === 'det' ? (pintarDet.L || filtradas()) : filtradas(), hoy = T.hoy;
+    const L = q.slice().sort((a, b) => a.fp.localeCompare(b.fp) || a.sn.localeCompare(b.sn));
+    const vivas = L.filter(a => a.est !== 'CANCELADA'), c = cuenta(vivas), hechas = vivas.filter(hecha).length;
+    const exig = vivas.filter(a => a.fl <= hoy || hecha(a)), alDia = exig.length ? exig.filter(hecha).length / exig.length : null;
+    const gen = 'Generado: ' + new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' }) + ' · por ' + C.coord.n;
+    const queTxt = a => PORLECTOR[a.t] ? (a.ln ? a.ln + ' (' + a.lc + ')' : a.lc) + (a.t === 'FORMACION' && a.tema ? ' · ' + a.tema : '')
+      : a.t === 'VALIDACION' || a.t === 'AUTOPRODUCTOR' ? 'Medidor ' + (a.med || '—') + ' · NIS ' + (a.nis || '—') + (a.it ? ' · Itin. ' + a.it : '') : (a.tema || a.o);
+    const atraso = a => a.est === 'VENCIDA' ? diasEntre(a.fl, hoy) : a.est === 'TARDE' && a.ev ? diasEntre(a.fl, a.ev.f) : '';
+    const wb = XLSX.utils.book_new();
+    // 1. Resumen
+    const porSup = {}; vivas.forEach(a => (porSup[a.cs] = porSup[a.cs] || []).push(a));
+    const filaRes = (nom, reg, ofs, G) => { const k = cuenta(G), h = G.filter(hecha).length, ex = G.filter(a => a.fl <= hoy || hecha(a));
+      return [nom, reg, ofs, G.length, k.CUMPLIDA || 0, k.TARDE || 0, k.OTRO || 0, k.PENDIENTE || 0, k.VENCIDA || 0, pctX(G.length ? h / G.length : null), pctX(ex.length ? ex.filter(hecha).length / ex.length : null)]; };
+    const supsF = C.supervisores.filter(s => (!$('fReg').value || s.r === $('fReg').value) && (!$('fSup').value || s.c === $('fSup').value));
+    const fRes = supsF.map(s => filaRes(s.n, s.r, (s.ofs || []).join(', '), porSup[s.c] || [])).sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0]));
+    const porT = {}; vivas.forEach(a => (porT[a.t] = porT[a.t] || []).push(a));
+    const fTipo = Object.keys(porT).map(t => filaRes(TIPO[t][1], '', '', porT[t]));
+    const estPct = (i, col, v) => (col === 9 || col === 10) && v && v.t === 'n' ? { font: { bold: true, color: { rgb: colPct(v.v) } }, alignment: { horizontal: 'center' } } : col >= 3 ? { alignment: { horizontal: 'center' } } : null;
+    const estSin = (i, col, v, f) => col === 3 && f[3] === 0 ? { font: { bold: true, color: { rgb: 'D93636' } }, alignment: { horizontal: 'center' } } : estPct(i, col, v);
+    const cabR = ['Supervisor', 'Región', 'Oficinas', 'Asignadas', 'Cumplidas', 'Cumplidas tarde', 'Hechas por otra persona', 'Pendientes', 'Vencidas', '% de avance', '% al día'];
+    XLSX.utils.book_append_sheet(wb, hojaX('Cronograma de Supervisores · Resumen', [filtrosTxt(), gen, '% de avance = cumplidas / asignadas · % al día = cumplidas / las que ya debían estar hechas (fecha límite pasada o ya cumplidas)'], [
+      { kpis: [['Asignadas', vivas.length], ['Cumplidas', hechas, '1E9E55'], ['Pendientes', c.PENDIENTE || 0, 'B37A00'], ['Vencidas', c.VENCIDA || 0, 'D93636'], ['% de avance', vivas.length ? Math.round(hechas * 100 / vivas.length) + '%' : '—'], ['% al día', alDia == null ? '—' : Math.round(alDia * 100) + '%', colPct(alDia) || '0B2F8F']] },
+      { tit: 'Avance por supervisor', cab: cabR, filas: fRes, estilo: estSin, filtro: false },
+      { tit: 'Avance por tipo de actividad', cab: ['Actividad', '', ''].concat(cabR.slice(3)), filas: fTipo, estilo: estPct, filtro: false }], [34, 9, 26, 11, 11, 12, 14, 11, 10, 11, 10]), 'Resumen');
+    // 2. Cronograma (detalle)
+    const cabC = ['ID', 'Actividad', 'Región', 'Oficina', 'Supervisor', 'A quién / qué', 'Programada', 'Fecha límite', 'Estado', 'Fecha realizada', 'Realizada por', 'Días de atraso', 'Detalle', 'Creada por'];
+    const fC = L.map(a => [a.id, TIPO[a.t][1], a.r, a.o, a.sn, queTxt(a), fb(a.fp), fb(a.fl), (EST[a.est] || [])[1] || a.est, a.ev ? fb(a.ev.f) + (a.ev.h ? ' ' + a.ev.h : '') : '', a.ev ? a.ev.por : '', atraso(a), a.ev ? a.ev.det : (a.info || ''), a.cp]);
+    XLSX.utils.book_append_sheet(wb, hojaX('Cronograma de actividades', [filtrosTxt(), gen, L.length + ' actividades'], [{ cab: cabC, filas: fC, envolver: { 5: 1, 12: 1 },
+      estilo: (i, col, v) => { if (col === 8) { const k = L[i].est, x = EST_X[k]; return x ? { fill: { fgColor: { rgb: x[0] } }, font: { bold: true, color: { rgb: x[1] } }, alignment: { horizontal: 'center' } } : null; }
+        if (col === 11 && v) return { font: { bold: true, color: { rgb: 'D93636' } }, alignment: { horizontal: 'center' } }; if (col === 6 || col === 7 || col === 9) return { alignment: { horizontal: 'center' } }; return null; } }],
+      [22, 22, 8, 15, 30, 40, 11, 11, 16, 15, 26, 9, 42, 26]), 'Cronograma');
+    // 3. Calendario (supervisor x día): hechas / programadas
+    const ym = $('fMes').value, [yy, mm] = ym.split('-').map(Number), nd = new Date(yy, mm, 0).getDate(), dias = Array.from({ length: nd }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0'));
+    const celDia = (G) => { if (!G.length) return ''; const h = G.filter(hecha).length; return h + '/' + G.length; };
+    const fCal = supsF.map(s => [s.n].concat(dias.map(d => celDia((porSup[s.c] || []).filter(a => a.fp === d)))));
+    const estCal = (i, col, v) => { if (!col) return { font: { bold: true } }; const s = supsF[i], G = (porSup[s.c] || []).filter(a => a.fp === dias[col - 1]); if (!G.length) return { alignment: { horizontal: 'center' } };
+      const x = G.some(a => a.est === 'VENCIDA') ? EST_X.VENCIDA : G.every(hecha) ? EST_X.CUMPLIDA : G.some(hecha) ? EST_X.TARDE : EST_X.PENDIENTE;
+      return { fill: { fgColor: { rgb: x[0] } }, font: { bold: true, color: { rgb: x[1] } }, alignment: { horizontal: 'center' } }; };
+    XLSX.utils.book_append_sheet(wb, hojaX('Calendario de actividades · ' + ym, [filtrosTxt(), 'Cada celda = cumplidas / programadas ese día. Verde = todo cumplido · Amarillo = pendiente · Rojo = con vencidas'],
+      [{ cab: ['Supervisor'].concat(dias.map(d => +d.slice(8) + ' ' + 'DLMMJVS'[new Date(d + 'T12:00').getDay()])), filas: fCal, estilo: estCal, filtro: false }], [30].concat(dias.map(() => 6))), 'Calendario');
+    XLSX.writeFile(wb, 'Cronograma_Supervisores_' + ym + '.xlsx');
+  }
+
+  /* ---------- Cumpleaños ---------- */
+  function cumple(){
+    if (!C.coord.cumple || sessionStorage.getItem('cr_cumple') === C.hoy) return;
+    sessionStorage.setItem('cr_cumple', C.hoy);
+    const n = C.coord.n.split('(')[0].trim().split(' ')[0];
+    $('mHoja').innerHTML = '<div style="text-align:center;padding:10px 6px"><div style="font-size:64px;line-height:1">🎂🎉</div><h3 style="font-size:24px;margin:12px 0 6px">¡Feliz cumpleaños, ' + esc(n) + '!</h3>' +
+      '<p style="font-size:15px;color:var(--texto);line-height:1.5">De parte de toda la familia de <b>COMSEGSA Lecturas</b>, te deseamos un día lleno de alegría. Gracias por tu liderazgo y compromiso con tu equipo. 🎈</p>' +
+      '<button class="btn" type="button" id="mX" style="margin-top:10px;min-width:200px">¡Gracias! 😊</button></div>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+
+  /* ---------- Registro de uso: entrada, actividad cada 2 min y salida ---------- */
+  const USO = { sid: '', ult: 0, t: null };
+  const disp = () => { const u = navigator.userAgent; return (/Android/i.test(u) ? 'Android' : /iPhone|iPad/i.test(u) ? 'iPhone/iPad' : /Windows/i.test(u) ? 'Windows' : /Mac/i.test(u) ? 'Mac' : 'Otro') + ' · ' + (/Edg/i.test(u) ? 'Edge' : /Chrome/i.test(u) ? 'Chrome' : /Firefox/i.test(u) ? 'Firefox' : /Safari/i.test(u) ? 'Safari' : 'Navegador') + (window.matchMedia('(display-mode: standalone)').matches ? ' (app instalada)' : ''); };
+  function usoIniciar(){
+    USO.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); USO.ult = Date.now();
+    api('sesion', ['CRONOGRAMA', PIN, USO.sid, 'inicio', disp()]).catch(() => {});
+    clearInterval(USO.t); USO.t = setInterval(() => { if (document.visibilityState === 'visible' && PIN) { USO.ult = Date.now(); api('sesion', ['CRONOGRAMA', PIN, USO.sid, 'ping', '']).catch(() => {}); } }, 120000);
+  }
+  document.addEventListener('visibilitychange', () => { if (!USO.sid || !PIN) return;
+    if (document.visibilityState === 'visible') { if (Date.now() - USO.ult > 30 * 60000) usoIniciar(); else { USO.ult = Date.now(); api('sesion', ['CRONOGRAMA', PIN, USO.sid, 'ping', '']).catch(() => {}); } }
+    else { try { navigator.sendBeacon(API_URL, JSON.stringify({ accion: 'sesion', args: ['CRONOGRAMA', PIN, USO.sid, 'fin', ''] })); } catch (e) {} } });
+  window.addEventListener('pagehide', () => { if (USO.sid && PIN) try { navigator.sendBeacon(API_URL, JSON.stringify({ accion: 'sesion', args: ['CRONOGRAMA', PIN, USO.sid, 'fin', ''] })); } catch (e) {} });
+
+  /* =====================================================================
+     AUDITORÍA DE USO (solo Jefe de Operaciones)
+     ===================================================================== */
+  let AUD = null, AUD_V = 'co';
+  function cargarAud(){
+    const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), fin = iso(new Date(y, m, 0));
+    $('audCont').innerHTML = '<div class="sub">⏳ Cargando auditoría…</div>';
+    api('auditoria', [PIN, ym + '-01', fin]).then(d => { AUD = d; pintarAud(); }).catch(e => $('audCont').innerHTML = '<div class="aviso r">⚠ ' + esc(e.message) + '</div>');
+  }
+  document.querySelectorAll('#audTabs button').forEach(b => b.onclick = () => { AUD_V = b.dataset.a; document.querySelectorAll('#audTabs button').forEach(x => x.classList.toggle('on', x === b)); pintarAud(); });
+  const diasMes = () => { const ym = $('fMes').value, [y, m] = ym.split('-').map(Number), n = new Date(y, m, 0).getDate(); return Array.from({ length: n }, (_, i) => { const f = ym + '-' + String(i + 1).padStart(2, '0'); return { f, d: i + 1, dom: new Date(f + 'T12:00').getDay() === 0, fut: f > (AUD ? AUD.hoy : C.hoy) }; }); };
+  const hmDe = t => hm(String(t || '').slice(11, 16));
+  function sesionesSup(c, f){ if (!AUD) return []; const s = C.supervisores.find(x => x.c === c);
+    return AUD.sesiones.filter(x => x.app !== 'Cronograma' && (x.c === c || (s && x.u === s.n)) && x.i.slice(0, 10) === f).map(x => ({ a: hmDe(x.i), b: Math.max(hmDe(x.f) ?? hmDe(x.i), hmDe(x.i)), disp: x.disp })); }
+
+  function datosAudCo(){
+    const D = diasMes(), ini = AUD.inicioUso || AUD.hoy; D.forEach(d => d.antes = d.f < ini);
+    const hab = D.filter(d => !d.dom && !d.fut && !d.antes).length, r = $('fReg').value;
+    const coords = AUD.coordinadores.filter(x => !r || x.regs.includes('TODAS') || x.regs.includes(r)).filter(x => $('audPers').value === '' || x.n === $('audPers').value);
+    return { D, hab, filas: coords.map(co => {
+      const ses = AUD.sesiones.filter(x => x.app === 'Cronograma' && x.u === co.n), asi = AUD.asignaciones.filter(a => a.cp === co.n && a.e !== 'CANCELADA');
+      const acc = AUD.acciones.filter(x => x.app === 'Cronograma' && x.u === co.n), sol = AUD.solicitudes.filter(x => x.por === co.n);
+      const porDia = {}; D.forEach(d => porDia[d.f] = { s: ses.filter(x => x.i.slice(0, 10) === d.f), a: asi.filter(x => x.cr.slice(0, 10) === d.f) });
+      const misSups = co.regs.includes('TODAS') ? [] : C.supervisores.filter(s => co.regs.includes(s.r));
+      const conAsig = new Set((T ? T.asig : []).filter(a => a.est !== 'CANCELADA').map(a => a.cs)), sinAsig = misSups.filter(s => !conAsig.has(s.c));
+      const diasIng = D.filter(d => porDia[d.f].s.length).length, primeras = D.map(d => porDia[d.f].s.map(x => hmDe(x.i))).filter(l => l.length).map(l => Math.min(...l));
+      return { co, ses, asi, acc, sol, porDia, diasIng, sinIng: D.filter(d => !d.dom && !d.fut && !d.antes && !porDia[d.f].s.length).length, min: ses.reduce((t, x) => t + x.min, 0),
+        prom1: primeras.length ? primeras.reduce((a, b) => a + b, 0) / primeras.length : null, misSups, sinAsig, diasAsig: D.filter(d => porDia[d.f].a.length).length };
+    }) };
+  }
+  function datosAudSu(){
+    const D = diasMes(), hab = D.filter(d => !d.dom && !d.fut).length;
+    const sups = C.supervisores.filter(s => (!$('fReg').value || s.r === $('fReg').value) && ($('audPers').value === '' || s.c === $('audPers').value));
+    return { D, hab, filas: sups.map(s => {
+      const ses = AUD.sesiones.filter(x => x.app !== 'Cronograma' && (x.c === s.c || x.u === s.n));
+      const hs = D.map(d => ({ d, z: horarioDia(s.c, d.f), n: ses.filter(x => x.i.slice(0, 10) === d.f).length }));
+      const con = hs.filter(x => x.z), prom = k => con.length ? con.reduce((a, x) => a + x.z[k], 0) / con.length : null;
+      const asg = (T ? T.asig : []).filter(a => a.cs === s.c && a.est !== 'CANCELADA'), hechas = asg.filter(hecha).length;
+      return { s, ses, hs, diasReg: con.length, sinReg: hs.filter(x => !x.d.dom && !x.d.fut && !x.z).length, ini: prom('ini'), fin: prom('fin'),
+        jornada: con.length ? con.reduce((a, x) => a + (x.z.fin - x.z.ini), 0) / con.length : null, asg: asg.length, hechas, diasApp: hs.filter(x => x.n).length };
+    }) };
+  }
+  function pintarAud(){
+    if (!AUD) return cargarAud();
+    const sel = $('audPers'), v = sel.value;
+    const opts = AUD_V === 'co' ? AUD.coordinadores.filter(x => !$('fReg').value || x.regs.includes('TODAS') || x.regs.includes($('fReg').value)).map(x => [x.n, x.n])
+      : C.supervisores.filter(s => !$('fReg').value || s.r === $('fReg').value).map(s => [s.c, s.n]);
+    sel.innerHTML = '<option value="">Todos</option>' + opts.map(o => '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>').join(''); if (opts.some(o => o[0] === v)) sel.value = v;
+    const kp = (v, t, col) => '<div class="kpi" style="cursor:default"><b style="color:' + (col || 'var(--azul2)') + '">' + v + '</b><span>' + t + '</span></div>';
+    let h = '';
+    if (AUD_V === 'co') {
+      const X = datosAudCo(), F = X.filas, ses = F.flatMap(x => x.ses);
+      h += '<div class="kpis">' + kp(ses.length, 'Ingresos al tablero') + kp(durTxt(ses.reduce((t, x) => t + x.min, 0)), 'Tiempo conectado') + kp(F.reduce((t, x) => t + x.asi.length, 0), 'Actividades asignadas', 'var(--verde)') +
+        kp(F.reduce((t, x) => t + x.sol.length, 0), 'Cambios solicitados', '#B37A00') + kp(F.reduce((t, x) => t + x.sinIng, 0), 'Días hábiles sin ingresar', 'var(--rojo)') + kp(F.reduce((t, x) => t + x.sinAsig.length, 0), 'Supervisores sin actividades en el mes', 'var(--rojo)') + '</div>';
+      h += '<div class="card"><h2>Resumen por coordinador</h2><div class="tw" style="max-height:none"><table class="t"><tr><th>Coordinador</th><th>Regiones</th><th>Ingresos</th><th>Días con ingreso</th><th>Hábiles sin ingresar</th><th>Hora promedio de 1.er ingreso</th><th>Tiempo conectado</th><th>Días que asignó</th><th>Actividades asignadas</th><th>Cambios solicitados</th><th>Supervisores sin actividades</th></tr>' +
+        F.map(x => '<tr><td style="white-space:nowrap"><b>' + esc(x.co.n) + '</b></td><td>' + esc(x.co.regs.join(', ')) + '</td><td style="text-align:center">' + x.ses.length + '</td><td style="text-align:center">' + x.diasIng + ' / ' + X.hab + '</td><td style="text-align:center;font-weight:800;color:' + (x.sinIng ? '#B00000' : '#0B6B3D') + '">' + x.sinIng + '</td><td style="text-align:center">' + hTxt(x.prom1) + '</td><td style="text-align:center">' + durTxt(x.min) + '</td><td style="text-align:center">' + x.diasAsig + '</td><td style="text-align:center;font-weight:800">' + x.asi.length + '</td><td style="text-align:center">' + x.sol.length + '</td><td>' + (x.co.regs.includes('TODAS') ? '<span class="sub">—</span>' : x.sinAsig.length ? '<b style="color:#B00000">' + x.sinAsig.length + ' de ' + x.misSups.length + ':</b> ' + esc(x.sinAsig.map(s => s.n.split(' ').slice(0, 2).join(' ')).join(', ')) : '<b style="color:#0B6B3D">Todos tienen</b>') + '</td></tr>').join('') + '</table></div></div>';
+      h += '<div class="card"><h2>Calendario de uso del tablero</h2><div class="ley"><span><i style="background:#1E9E55"></i>Entró (número = veces)</span><span><i style="background:#F8DCDC"></i>Día hábil sin entrar</span><span>➕ = asignó actividades ese día</span><span>Toca un día para ver el detalle</span></div><div class="tw" style="max-height:none"><table class="lab"><thead><tr><th class="n">Coordinador</th>' +
+        X.D.map(d => '<th' + (d.dom ? ' style="color:#C0C6D4"' : '') + '>' + d.d + '<br>' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()] + '</th>').join('') + '</tr></thead><tbody>' +
+        F.map((x, i) => '<tr><td class="n">' + esc(x.co.n) + '</td>' + X.D.map(d => { const z = x.porDia[d.f], n = z.s.length, a = z.a.length;
+          const cls = d.fut ? 'fut' : n ? 'si' : d.dom || d.antes ? 'dom' : 'no';
+          return '<td class="' + cls + '" data-i="' + i + '" data-f="' + d.f + '" title="' + (d.antes ? 'Antes de que empezara el registro de ingresos · ' : n + ' ingreso(s) · ') + a + ' actividad(es) asignada(s)">' + (d.fut ? '' : (n || (d.dom ? '' : d.antes ? '·' : '0'))) + (a ? '<sup style="font-size:9px">➕</sup>' : '') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div>' +
+        (X.D.some(d => d.antes) ? '<p class="sub" style="margin:6px 0 0;font-size:11.5px">El registro de ingresos empezó el ' + fb(AUD.inicioUso) + '. Los días anteriores salen en gris con "·" y no se cuentan como días sin ingresar (las actividades asignadas ➕ sí se ven).</p>' : '') + '</div>';
+      const porH = Array(24).fill(0); ses.forEach(x => { const m = hmDe(x.i); if (m != null) porH[Math.floor(m / 60)]++; }); const mx = Math.max(1, ...porH);
+      h += '<div class="card"><h2>¿A qué hora entran al tablero?</h2><div class="barras-h">' + porH.map((n, i) => i >= 5 && i <= 22 ? '<div title="' + n + ' ingresos a las ' + i + ':00"><b>' + (n || '') + '</b><i style="height:' + (n * 100 / mx) + '%"></i><span>' + i + 'h</span></div>' : '').join('') + '</div></div>';
+      const sesT = ses.slice().sort((a, b) => b.i.localeCompare(a.i));
+      h += '<div class="card"><h2>Detalle de ingresos (' + sesT.length + ')</h2><div class="tw"><table class="t"><tr><th>Fecha</th><th>Entró</th><th>Salió (último aviso)</th><th>Tiempo</th><th>Usuario</th><th>Dispositivo</th><th>Lo que hizo en esa visita</th></tr>' +
+        sesT.map(x => { const hizo = AUD.acciones.filter(a => a.app === 'Cronograma' && a.u === x.u && a.t >= x.i.slice(0, 16) && a.t <= sumarMin(x.f, 3)); return '<tr><td>' + fb(x.i.slice(0, 10)) + '</td><td><b>' + x.i.slice(11, 16) + '</b></td><td>' + x.f.slice(11, 16) + (x.cierre ? ' <span class="sub">(cerró)</span>' : '') + '</td><td>' + durTxt(x.min) + '</td><td>' + esc(x.u) + '</td><td>' + esc(x.disp) + '</td><td>' + (hizo.length ? hizo.map(a => '<div><b>' + esc(a.a) + ':</b> ' + esc(a.d) + '</div>').join('') : '<span class="sub">Solo consultó</span>') + '</td></tr>'; }).join('') + '</table></div></div>';
+      $('audCont').innerHTML = h;
+      $('audCont').querySelectorAll('table.lab td[data-f]').forEach(td => td.onclick = () => { if (!td.classList.contains('fut')) diaCoord(F[+td.dataset.i], td.dataset.f); });
+    } else {
+      const X = datosAudSu(), F = X.filas;
+      h += '<div class="kpis">' + kp(F.reduce((t, x) => t + x.ses.length, 0), 'Ingresos a la app') + kp(hTxt(prom(F.map(x => x.ini))), 'Hora promedio del 1.er registro', 'var(--verde)') + kp(hTxt(prom(F.map(x => x.fin))), 'Hora promedio del último registro') +
+        kp(durTxt(prom(F.map(x => x.jornada))), 'Jornada promedio con registros') + kp(F.reduce((t, x) => t + x.sinReg, 0), 'Días hábiles sin registros', 'var(--rojo)') + kp(F.filter(x => !x.asg).length, 'Supervisores sin actividades asignadas', 'var(--rojo)') + '</div>';
+      h += '<div class="card"><h2>Resumen por supervisor</h2><div class="tw" style="max-height:none"><table class="t"><tr><th>Supervisor</th><th>Región</th><th>Días con registros</th><th>Hábiles sin registro</th><th>1.er registro (prom.)</th><th>Último registro (prom.)</th><th>Jornada promedio</th><th>Días que entró a la app</th><th>Ingresos a la app</th><th>Actividades asignadas</th><th>Cumplidas</th></tr>' +
+        F.map(x => '<tr class="clic" data-c="' + x.s.c + '"><td style="white-space:nowrap"><b>' + esc(x.s.n) + '</b></td><td>' + esc(x.s.r) + '</td><td style="text-align:center">' + x.diasReg + ' / ' + X.hab + '</td><td style="text-align:center;font-weight:800;color:' + (x.sinReg ? '#B00000' : '#0B6B3D') + '">' + x.sinReg + '</td><td style="text-align:center">' + hTxt(x.ini) + '</td><td style="text-align:center">' + hTxt(x.fin) + '</td><td style="text-align:center">' + durTxt(x.jornada) + '</td><td style="text-align:center">' + x.diasApp + '</td><td style="text-align:center">' + x.ses.length + '</td><td style="text-align:center;font-weight:800;color:' + (x.asg ? 'inherit' : '#B00000') + '">' + (x.asg || '0 · sin asignar') + '</td><td style="text-align:center">' + x.hechas + '</td></tr>').join('') + '</table></div></div>';
+      h += '<div class="card"><h2>Horario de cada día (primer y último registro)</h2><div class="ley"><span><i style="background:#1E9E55"></i>Con registros (inicio arriba, fin abajo)</span><span><i style="background:#F8DCDC"></i>Día hábil sin registros</span><span>📱 = entró a la app ese día</span><span>Toca un día para ver su línea de tiempo</span></div><div class="tw" style="max-height:none"><table class="lab hor"><thead><tr><th class="n">Supervisor</th>' +
+        X.D.map(d => '<th' + (d.dom ? ' style="color:#C0C6D4"' : '') + '>' + d.d + '<br>' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()] + '</th>').join('') + '</tr></thead><tbody>' +
+        F.map(x => '<tr><td class="n">' + esc(x.s.n) + '</td>' + x.hs.map(o => { const d = o.d, z = o.z; const cls = d.fut ? 'fut' : z ? 'si' : d.dom ? 'dom' : 'no';
+          return '<td class="' + cls + '" data-c="' + x.s.c + '" data-f="' + d.f + '">' + (d.fut ? '' : z ? hTxt(z.ini) + '<br>' + hTxt(z.fin) : d.dom ? '' : '—') + (o.n ? '<sup style="font-size:8px">📱</sup>' : '') + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div></div>';
+      $('audCont').innerHTML = h;
+      $('audCont').querySelectorAll('table.lab td[data-f]').forEach(td => td.onclick = () => { if (!td.classList.contains('fut')) miDia(td.dataset.c, td.dataset.f, sesionesSup(td.dataset.c, td.dataset.f)); });
+      $('audCont').querySelectorAll('tr.clic').forEach(tr => tr.onclick = () => { $('audPers').value = tr.dataset.c; pintarAud(); });
+    }
+  }
+  const prom = L => { const v = L.filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+  const sumarMin = (t, m) => { const d = new Date(t.replace(' ', 'T')); d.setMinutes(d.getMinutes() + m); return iso(d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  function diaCoord(x, f){
+    const z = x.porDia[f], acc = x.acc.filter(a => a.t.slice(0, 10) === f), sol = x.sol.filter(s => s.f.slice(0, 10) === f);
+    const S = {}; z.a.forEach(a => { const k = a.cr.slice(11, 16) + '|' + a.sn; (S[k] = S[k] || []).push(a); });
+    $('mHoja').innerHTML = '<h3>' + esc(x.co.n) + '</h3><div class="sub" style="text-transform:capitalize">' + esc(diaLargo(f)) + '</div>' +
+      '<h2>Ingresos al tablero (' + z.s.length + ')</h2>' + (z.s.length ? '<table class="t"><tr><th>Entró</th><th>Salió (último aviso)</th><th>Tiempo</th><th>Dispositivo</th></tr>' + z.s.map(s => '<tr><td><b>' + s.i.slice(11, 16) + '</b></td><td>' + s.f.slice(11, 16) + '</td><td>' + durTxt(s.min) + '</td><td>' + esc(s.disp) + '</td></tr>').join('') + '</table>' : '<div class="aviso r" style="cursor:default">No entró al tablero este día.</div>') +
+      '<h2 style="margin-top:12px">Actividades que asignó (' + z.a.length + ')</h2>' + (z.a.length ? '<table class="t"><tr><th>Hora</th><th>Supervisor</th><th>Actividades</th><th>Programadas para</th></tr>' + Object.keys(S).sort().map(k => { const G = S[k], cnt = {}; G.forEach(a => cnt[a.t] = (cnt[a.t] || 0) + 1); const fps = [...new Set(G.map(a => fb(a.fp)))];
+        return '<tr><td><b>' + esc(k.split('|')[0]) + '</b></td><td>' + esc(k.split('|')[1]) + '</td><td>' + Object.keys(cnt).map(t => cnt[t] + ' ' + (TIPO[t] ? TIPO[t][1] : t)).join(', ') + '</td><td>' + esc(fps.slice(0, 6).join(', ') + (fps.length > 6 ? '…' : '')) + '</td></tr>'; }).join('') + '</table>' : '<div class="sub">No asignó actividades este día.</div>') +
+      (acc.length || sol.length ? '<h2 style="margin-top:12px">Otros movimientos</h2><table class="t"><tr><th>Hora</th><th>Acción</th><th>Detalle</th></tr>' + acc.filter(a => a.a !== 'Asignó actividades').map(a => '<tr><td>' + a.t.slice(11, 16) + '</td><td>' + esc(a.a) + '</td><td>' + esc(a.d) + '</td></tr>').join('') + sol.map(s => '<tr><td>' + s.f.slice(11, 16) + '</td><td>Solicitud (' + esc(s.est) + ')</td><td>' + esc(s.cambio + ' · ' + s.act + ' · ' + s.sup) + '</td></tr>').join('') + '</table>' : '') +
+      '<button class="btn sec" type="button" id="mX" style="margin-top:12px;width:100%">Cerrar</button>';
+    $('modal').style.display = 'flex'; $('mX').onclick = cerrarM;
+  }
+
+  /* ---------- Auditoría: PDF y Excel con los filtros aplicados ---------- */
+  async function pdfAud(){
+    if (!AUD) return; try { await libsPdf(); } catch (e) { return toast('⚠ ' + e.message); }
+    const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), W = 297, H = 210, M = 10;
+    const pers = $('audPers').options[$('audPers').selectedIndex].text, gen = new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' });
+    const est = { margin: { left: M, right: M, top: 28, bottom: 13 }, theme: 'grid', styles: { fontSize: 7.2, cellPadding: 1.2, lineColor: [227, 231, 239], lineWidth: 0.2, textColor: [26, 34, 56], valign: 'middle' }, headStyles: { fillColor: [0, 31, 110], textColor: 255, fontStyle: 'bold', fontSize: 7 } };
+    const sec = (t, y) => { if (y > H - 30) { doc.addPage(); y = 30; } doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(0, 31, 110); doc.text(txtPdf(t), M, y); return y + 3; };
+    const rojoSi = (col, cond) => d => { if (d.section === 'body' && d.column.index === col && cond(d.cell.raw)) { d.cell.styles.textColor = [176, 0, 0]; d.cell.styles.fontStyle = 'bold'; } };
+    let y = 31;
+    if (AUD_V === 'co') {
+      encPdf(doc, W, 'Auditoría de uso del Cronograma · Coordinadores', 'Mes: ' + $('fMes').value + ' · Región: ' + ($('fReg').value || 'Todas') + ' · Coordinador: ' + pers + ' · Generado: ' + gen);
+      const X = datosAudCo(), F = X.filas;
+      y = sec('Resumen por coordinador', y);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Coordinador', 'Regiones', 'Ingresos', 'Días con ingreso', 'Hábiles sin ingresar', '1.er ingreso (prom.)', 'Tiempo conectado', 'Días que asignó', 'Actividades asignadas', 'Cambios solicitados', 'Supervisores sin actividades en el mes']],
+        body: F.map(x => [x.co.n, x.co.regs.join(', '), x.ses.length, x.diasIng + ' / ' + X.hab, x.sinIng, hTxt(x.prom1), durTxt(x.min), x.diasAsig, x.asi.length, x.sol.length, x.co.regs.includes('TODAS') ? '-' : x.sinAsig.length ? x.sinAsig.length + ' de ' + x.misSups.length + ': ' + x.sinAsig.map(s => s.n).join(', ') : 'Todos tienen']).map(r => r.map(txtPdf)),
+        columnStyles: { 0: { cellWidth: 40, fontStyle: 'bold' }, 10: { cellWidth: 70 } }, didParseCell: d => { rojoSi(4, v => +v > 0)(d); rojoSi(10, v => /^\d/.test(v))(d); } }));
+      y = sec('Calendario de uso (número de ingresos por día; + = asignó actividades)', doc.lastAutoTable.finalY + 8);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Coordinador'].concat(X.D.map(d => d.d + '\n' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()]))],
+        body: F.map(x => [txtPdf(x.co.n)].concat(X.D.map(d => d.fut ? '' : (x.porDia[d.f].s.length || (d.dom ? '' : d.antes ? '-' : '0')) + (x.porDia[d.f].a.length ? '+' : '')))),
+        styles: Object.assign({}, est.styles, { fontSize: 6.3, halign: 'center', cellPadding: 0.8 }), headStyles: Object.assign({}, est.headStyles, { fontSize: 5.8, halign: 'center' }), columnStyles: { 0: { cellWidth: 42, halign: 'left', fontStyle: 'bold' } },
+        didParseCell: d => { if (d.section !== 'body' || !d.column.index) return; const t = String(d.cell.raw); if (/^0/.test(t)) { d.cell.styles.fillColor = [248, 220, 220]; d.cell.styles.textColor = [176, 0, 0]; } else if (/^\d/.test(t)) { d.cell.styles.fillColor = [30, 158, 85]; d.cell.styles.textColor = 255; d.cell.styles.fontStyle = 'bold'; } } }));
+      const ses = F.flatMap(x => x.ses).sort((a, b) => b.i.localeCompare(a.i));
+      doc.addPage(); y = sec('Detalle de ingresos al tablero (' + ses.length + ')', 30);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Fecha', 'Entró', 'Salió (último aviso)', 'Tiempo', 'Usuario', 'Dispositivo', 'Lo que hizo en esa visita']],
+        body: ses.map(x => { const hizo = AUD.acciones.filter(a => a.app === 'Cronograma' && a.u === x.u && a.t >= x.i.slice(0, 16) && a.t <= sumarMin(x.f, 3));
+          return [fb(x.i.slice(0, 10)), x.i.slice(11, 16), x.f.slice(11, 16), durTxt(x.min), x.u, x.disp, hizo.length ? hizo.map(a => a.a + ': ' + a.d).join('\n') : 'Solo consultó'].map(txtPdf); }),
+        columnStyles: { 4: { cellWidth: 45 }, 6: { cellWidth: 110 } } }));
+      const asi = F.flatMap(x => x.asi).sort((a, b) => b.cr.localeCompare(a.cr));
+      if (asi.length) { y = sec('Actividades asignadas en el mes (' + asi.length + ')', doc.lastAutoTable.finalY + 8);
+        doc.autoTable(Object.assign({}, est, { startY: y, head: [['Fecha y hora de asignación', 'Asignada por', 'Supervisor', 'Actividad', 'Programada para', 'Estado actual']],
+          body: asi.map(a => { const t = T && T.asig.find(z => z.id === a.id); return [fb(a.cr.slice(0, 10)) + ' ' + a.cr.slice(11, 16), a.cp, a.sn, TIPO[a.t] ? TIPO[a.t][1] : a.t, fb(a.fp), t ? (EST[t.est] || [])[1] || t.est : a.e].map(txtPdf); }) })); }
+    } else {
+      encPdf(doc, W, 'Auditoría de labores · Supervisores', 'Mes: ' + $('fMes').value + ' · Región: ' + ($('fReg').value || 'Todas') + ' · Supervisor: ' + pers + ' · Generado: ' + gen);
+      const X = datosAudSu(), F = X.filas;
+      y = sec('Resumen por supervisor', y);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Supervisor', 'Región', 'Días con registros', 'Hábiles sin registro', '1.er registro (prom.)', 'Último registro (prom.)', 'Jornada promedio', 'Días que entró a la app', 'Ingresos a la app', 'Actividades asignadas', 'Cumplidas']],
+        body: F.map(x => [x.s.n, x.s.r, x.diasReg + ' / ' + X.hab, x.sinReg, hTxt(x.ini), hTxt(x.fin), durTxt(x.jornada), x.diasApp, x.ses.length, x.asg || '0 (sin asignar)', x.hechas].map(txtPdf)),
+        columnStyles: { 0: { cellWidth: 48, fontStyle: 'bold' } }, didParseCell: d => { rojoSi(3, v => +v > 0)(d); rojoSi(9, v => /^0/.test(v))(d); } }));
+      y = sec('Horario de cada día (arriba: primer registro · abajo: último registro)', doc.lastAutoTable.finalY + 8);
+      doc.autoTable(Object.assign({}, est, { startY: y, head: [['Supervisor'].concat(X.D.map(d => d.d + '\n' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()]))],
+        body: F.map(x => [txtPdf(x.s.n)].concat(x.hs.map(o => o.d.fut ? '' : o.z ? hTxt(o.z.ini) + '\n' + hTxt(o.z.fin) : o.d.dom ? '' : 'Sin\nreg.'))),
+        styles: Object.assign({}, est.styles, { fontSize: 5.4, halign: 'center', cellPadding: 0.6 }), headStyles: Object.assign({}, est.headStyles, { fontSize: 5.8, halign: 'center' }), columnStyles: { 0: { cellWidth: 40, halign: 'left', fontStyle: 'bold', fontSize: 6.3 } },
+        didParseCell: d => { if (d.section !== 'body' || !d.column.index) return; const t = String(d.cell.raw); if (/^Sin/.test(t)) { d.cell.styles.fillColor = [248, 220, 220]; d.cell.styles.textColor = [176, 0, 0]; } else if (t) d.cell.styles.fillColor = [220, 238, 227]; } }));
+      if ($('audPers').value) {   // un solo supervisor: detalle de cada día
+        const x = F[0]; x && x.hs.filter(o => o.z).forEach(o => { const A = analizarDia(x.s.c, o.d.f); doc.addPage(); let yy = sec(diaLargo(o.d.f) + ' · ' + hTxt(A.ini) + ' a ' + hTxt(A.fin) + ' · ' + A.R.length + ' registros', 30);
+          doc.autoTable(Object.assign({}, est, { startY: yy, head: [['Hora', 'Actividad', 'A quién / dónde', 'Detalle']], body: A.R.slice().sort((a, b) => (a.m ?? 1e9) - (b.m ?? 1e9)).map(r => [r.h || 'Sin hora', LTIP[r.k][1], r.q, r.d].map(txtPdf)) })); });
+      }
+    }
+    piePdf(doc, W, H, 'COMSEGSA Lecturas · Auditoría de uso · Uso exclusivo de la Jefatura de Operaciones');
+    doc.save('Auditoria_' + (AUD_V === 'co' ? 'Coordinadores' : 'Supervisores') + '_' + $('fMes').value + '.pdf');
+  }
+  async function excelAud(){
+    if (!AUD) return; try { await libXlsxStyle(); } catch (e) { return toast('⚠ ' + e.message); }
+    const wb = XLSX.utils.book_new(), pers = $('audPers').options[$('audPers').selectedIndex].text;
+    const sub = ['Mes: ' + $('fMes').value + ' · Región: ' + ($('fReg').value || 'Todas') + ' · ' + (AUD_V === 'co' ? 'Coordinador' : 'Supervisor') + ': ' + pers, 'Generado: ' + new Date().toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' })];
+    const rojo = { font: { bold: true, color: { rgb: 'D93636' } }, alignment: { horizontal: 'center' } }, cen = { alignment: { horizontal: 'center' } };
+    if (AUD_V === 'co') {
+      const X = datosAudCo(), F = X.filas;
+      XLSX.utils.book_append_sheet(wb, hojaX('Auditoría de uso del Cronograma · Coordinadores', sub, [{ cab: ['Coordinador', 'Regiones', 'Ingresos', 'Días con ingreso', 'Días hábiles', 'Hábiles sin ingresar', '1.er ingreso (prom.)', 'Minutos conectado', 'Días que asignó', 'Actividades asignadas', 'Cambios solicitados', 'Supervisores sin actividades', 'Cuáles'],
+        filas: F.map(x => [x.co.n, x.co.regs.join(', '), x.ses.length, x.diasIng, X.hab, x.sinIng, hTxt(x.prom1), x.min, x.diasAsig, x.asi.length, x.sol.length, x.co.regs.includes('TODAS') ? '' : x.sinAsig.length, x.sinAsig.map(s => s.n).join(', ')]),
+        envolver: { 12: 1 }, estilo: (i, c, v) => (c === 5 || c === 11) && v ? rojo : c >= 2 && c <= 11 ? cen : null, filtro: false }], [34, 16, 9, 10, 9, 11, 11, 11, 10, 11, 11, 12, 50]), 'Resumen');
+      XLSX.utils.book_append_sheet(wb, hojaX('Calendario de uso', sub.concat(['Número de ingresos por día · + = asignó actividades ese día']), [{ cab: ['Coordinador'].concat(X.D.map(d => d.d + ' ' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()])),
+        filas: F.map(x => [x.co.n].concat(X.D.map(d => d.fut ? '' : (x.porDia[d.f].s.length || (d.dom ? '' : d.antes ? '-' : 0)) + (x.porDia[d.f].a.length ? '+' : '')))),
+        estilo: (i, c, v) => !c ? { font: { bold: true } } : String(v).startsWith('-') ? { fill: { fgColor: { rgb: 'EEF1F6' } }, font: { color: { rgb: 'A0A8BA' } }, alignment: { horizontal: 'center' } } : String(v).startsWith('0') ? { fill: { fgColor: { rgb: 'F8DCDC' } }, font: { color: { rgb: 'B00000' }, bold: true }, alignment: { horizontal: 'center' } } : v !== '' ? { fill: { fgColor: { rgb: '1E9E55' } }, font: { color: { rgb: 'FFFFFF' }, bold: true }, alignment: { horizontal: 'center' } } : cen, filtro: false }], [32].concat(X.D.map(() => 5.5))), 'Calendario');
+      const ses = F.flatMap(x => x.ses).sort((a, b) => b.i.localeCompare(a.i));
+      XLSX.utils.book_append_sheet(wb, hojaX('Detalle de ingresos', sub, [{ cab: ['Fecha', 'Entró', 'Salió (último aviso)', 'Minutos', 'Usuario', 'Tipo', 'Dispositivo', 'Cierre', 'Lo que hizo en esa visita'],
+        filas: ses.map(x => { const hizo = AUD.acciones.filter(a => a.app === 'Cronograma' && a.u === x.u && a.t >= x.i.slice(0, 16) && a.t <= sumarMin(x.f, 3)); return [fb(x.i.slice(0, 10)), x.i.slice(11, 16), x.f.slice(11, 16), x.min, x.u, x.tipo, x.disp, x.cierre, hizo.map(a => a.a + ': ' + a.d).join(' | ') || 'Solo consultó']; }), envolver: { 8: 1 } }], [11, 8, 10, 9, 34, 16, 26, 14, 80]), 'Ingresos');
+      const asi = F.flatMap(x => x.asi).sort((a, b) => b.cr.localeCompare(a.cr));
+      XLSX.utils.book_append_sheet(wb, hojaX('Actividades asignadas', sub, [{ cab: ['Fecha de asignación', 'Hora', 'Asignada por', 'Supervisor', 'Región', 'Actividad', 'Programada para', 'Estado actual'],
+        filas: asi.map(a => { const t = T && T.asig.find(z => z.id === a.id); return [fb(a.cr.slice(0, 10)), a.cr.slice(11, 16), a.cp, a.sn, a.r, TIPO[a.t] ? TIPO[a.t][1] : a.t, fb(a.fp), t ? (EST[t.est] || [])[1] || t.est : a.e]; }) }], [13, 7, 32, 32, 9, 22, 13, 18]), 'Asignaciones');
+      const acc = AUD.acciones.filter(a => a.app === 'Cronograma' && F.some(x => x.co.n === a.u));
+      XLSX.utils.book_append_sheet(wb, hojaX('Movimientos registrados', sub, [{ cab: ['Fecha y hora', 'Usuario', 'Acción', 'Detalle'], filas: acc.map(a => [fb(a.t.slice(0, 10)) + ' ' + a.t.slice(11, 16), a.u, a.a, a.d]), envolver: { 3: 1 } }], [16, 32, 20, 100]), 'Movimientos');
+    } else {
+      const X = datosAudSu(), F = X.filas;
+      XLSX.utils.book_append_sheet(wb, hojaX('Auditoría de labores · Supervisores', sub, [{ cab: ['Supervisor', 'Región', 'Días con registros', 'Días hábiles', 'Hábiles sin registro', '1.er registro (prom.)', 'Último registro (prom.)', 'Jornada promedio', 'Días que entró a la app', 'Ingresos a la app', 'Actividades asignadas', 'Cumplidas'],
+        filas: F.map(x => [x.s.n, x.s.r, x.diasReg, X.hab, x.sinReg, hTxt(x.ini), hTxt(x.fin), durTxt(x.jornada), x.diasApp, x.ses.length, x.asg, x.hechas]),
+        estilo: (i, c, v) => (c === 4 && v) || (c === 10 && v === 0) ? rojo : c >= 2 ? cen : null, filtro: false }], [34, 9, 11, 9, 11, 12, 12, 13, 12, 10, 12, 10]), 'Resumen');
+      XLSX.utils.book_append_sheet(wb, hojaX('Horario de cada día', sub.concat(['Primer registro - último registro de cada día']), [{ cab: ['Supervisor'].concat(X.D.map(d => d.d + ' ' + 'DLMMJVS'[new Date(d.f + 'T12:00').getDay()])),
+        filas: F.map(x => [x.s.n].concat(x.hs.map(o => o.d.fut ? '' : o.z ? hTxt(o.z.ini) + ' - ' + hTxt(o.z.fin) : o.d.dom ? '' : 'Sin registro'))),
+        estilo: (i, c, v) => !c ? { font: { bold: true } } : v === 'Sin registro' ? { fill: { fgColor: { rgb: 'F8DCDC' } }, font: { color: { rgb: 'B00000' } }, alignment: { horizontal: 'center', wrapText: true } } : v ? { fill: { fgColor: { rgb: 'DCEEE3' } }, alignment: { horizontal: 'center', wrapText: true } } : cen, filtro: false }], [32].concat(X.D.map(() => 8))), 'Horarios');
+      const det = []; F.forEach(x => x.hs.forEach(o => registrosDia(x.s.c, o.d.f).forEach(r => det.push([x.s.n, fb(o.d.f), r.h || '', LTIP[r.k][1], r.q, r.d, /^https?:/.test(r.u) ? r.u : '']))));
+      det.sort((a, b) => a[0].localeCompare(b[0]) || a[1].split('/').reverse().join('').localeCompare(b[1].split('/').reverse().join('')) || a[2].localeCompare(b[2]));
+      XLSX.utils.book_append_sheet(wb, hojaX('Registros de cada día', sub, [{ cab: ['Supervisor', 'Fecha', 'Hora', 'Actividad', 'A quién / dónde', 'Detalle', 'Evidencia'], filas: det, envolver: { 5: 1 } }], [32, 11, 7, 20, 36, 44, 30]), 'Registros');
+      const ses = F.flatMap(x => x.ses).sort((a, b) => b.i.localeCompare(a.i));
+      XLSX.utils.book_append_sheet(wb, hojaX('Ingresos a la app Validación en Campo', sub, [{ cab: ['Fecha', 'Entró', 'Último aviso', 'Minutos', 'Supervisor', 'Dispositivo'], filas: ses.map(x => [fb(x.i.slice(0, 10)), x.i.slice(11, 16), x.f.slice(11, 16), x.min, x.u, x.disp]) }], [11, 8, 10, 9, 34, 26]), 'Ingresos app');
+    }
+    XLSX.writeFile(wb, 'Auditoria_' + (AUD_V === 'co' ? 'Coordinadores' : 'Supervisores') + '_' + $('fMes').value + '.xlsx');
+  }
+  $('audPdf').onclick = pdfAud; $('audXls').onclick = excelAud; $('audPers').onchange = pintarAud;
 
   if (PIN) api('loginCoord', [PIN]).then(iniciar).catch(() => sessionStorage.removeItem('cr_pin'));
 </script>
